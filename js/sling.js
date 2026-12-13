@@ -195,7 +195,7 @@ const SLING_IMPORT = (function () {
     if (!select) return;
     const prev = select.value;
     select.replaceChildren();
-    const list = window.MEMBERS ? MEMBERS.list() : [];
+    const list = typeof MEMBERS !== "undefined" ? MEMBERS.list() : [];
     const anyone = document.createElement("option");
     anyone.value = "";
     anyone.textContent = "Anyone";
@@ -287,7 +287,7 @@ const SLING_IMPORT = (function () {
         : "All " + res.skipped + " shifts were already on the calendar.";
       UI.toast(msg, "success");
     }
-    if (window.CALENDAR && CALENDAR.refresh) CALENDAR.refresh();
+    if (typeof CALENDAR !== "undefined" && CALENDAR.refresh) CALENDAR.refresh();
   }
 
   function bind() {
@@ -320,7 +320,17 @@ const SLING_IMPORT = (function () {
       });
     }
     if (nameInput) nameInput.addEventListener("input", updatePreview);
-    if (whoSelect) whoSelect.addEventListener("change", updatePreview);
+    if (whoSelect) {
+      whoSelect.addEventListener("change", function () {
+        const list = typeof MEMBERS !== "undefined" ? MEMBERS.list() : [];
+        const picked = list.find(function (m) { return m.id === whoSelect.value; });
+        if (colourInput && picked && picked.colour && !colourInput.dataset.touched) {
+          colourInput.value = picked.colour;
+        }
+        updatePreview();
+      });
+    }
+    document.addEventListener("family-data", fillPeople);
     if (colourInput) {
       colourInput.addEventListener("input", function () {
         colourInput.dataset.touched = "1";
