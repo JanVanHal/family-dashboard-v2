@@ -198,6 +198,14 @@ const CALENDAR = (function () {
     return next.getUTCFullYear() + "-" + String(next.getUTCMonth() + 1).padStart(2, "0") + "-01";
   }
 
+  function filteredEvents() {
+    const filterId = typeof UI !== "undefined" ? UI.getMemberFilter() : "";
+    if (!filterId) return viewEvents;
+    return viewEvents.filter(function (event) {
+      return !event.memberId || event.memberId === filterId;
+    });
+  }
+
   function render() {
     const grid = document.getElementById("cal-grid");
     const title = document.getElementById("cal-title");
@@ -205,7 +213,8 @@ const CALENDAR = (function () {
     const today = TIME.todayIso();
     const spec = rangeForView();
     const visible = spec.cells.map(function (cell) { return cell.iso; });
-    CALDAY.sync(visible, viewEvents);
+    const shownEvents = filteredEvents();
+    CALDAY.sync(visible, shownEvents);
     const openIso = CALDAY.selected();
     title.textContent = mode === "month" ? TIME.monthTitle(anchor) : TIME.weekTitle(anchor);
     grid.replaceChildren();
@@ -222,15 +231,16 @@ const CALENDAR = (function () {
       el.dataset.iso = cell.iso;
       el.dataset.label = TIME.dayLabel(cell.iso);
       el.addEventListener("click", function () {
-        CALDAY.open(cell.iso, viewEvents);
-        const dayHasEvents = viewEvents.some(function (event) { return event.iso === cell.iso; });
+        const current = filteredEvents();
+        CALDAY.open(cell.iso, current);
+        const dayHasEvents = current.some(function (event) { return event.iso === cell.iso; });
         if (!dayHasEvents && window.EVENTS) EVENTS.add(cell.iso);
       });
       const num = document.createElement("div");
       num.className = "day-num";
       num.textContent = String(Number(cell.iso.slice(8)));
       el.append(num);
-      viewEvents.filter(function (event) { return event.iso === cell.iso; }).forEach(function (event) {
+      shownEvents.filter(function (event) { return event.iso === cell.iso; }).forEach(function (event) {
         const colour = event.family ? event.colour : MEMBERS.colourFor(event.calendarId, event.colour);
         const pill = document.createElement(event.family ? "button" : "div");
         if (event.family) pill.type = "button";
@@ -430,6 +440,13 @@ const CALENDAR = (function () {
       if (AUTH.getToken()) render();
     });
     document.addEventListener("family-events", remixFamily);
+    document.addEventListener("member-filter-changed", function () {
+      render();
+      const status = document.getElementById("cal-status");
+      if (status && !status.classList.contains("error")) {
+        setStatus(filteredEvents().length ? "" : "Nothing on the calendar for this " + mode + ".");
+      }
+    });
     document.addEventListener("calendars-changed", refreshIfOpen);
     document.addEventListener("place-changed", function (event) {
       if (event.detail && !event.detail.clock) return;
