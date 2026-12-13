@@ -1,10 +1,10 @@
-/* App shell: mobile bottom bar + More sheet, desktop sidebar rail, Bento home grid. */
+/* PostHog-inspired layout: flat cream canvas, 240px sidebar rail, responsive Bento grid. */
 #app {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 14px 14px 96px;
+  padding: 16px 16px 88px;
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 
 .topbar {
@@ -13,25 +13,27 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
 }
 
-.brand { display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; }
 .brand-kicker {
-  font-size: 0.72rem;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .brand-mark {
   width: 40px;
   height: 40px;
-  border-radius: 13px;
-  background: linear-gradient(145deg, var(--accent), var(--mark));
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--line);
   display: grid;
   place-items: center;
-  color: var(--accent-ink);
+  color: var(--ink);
   flex: none;
 }
 
@@ -42,7 +44,7 @@
   flex-wrap: wrap;
 }
 
-.who { color: var(--muted); font-size: 0.88rem; font-weight: 550; }
+.who { color: var(--muted); font-size: 14px; font-weight: 500; }
 
 /* Mobile bottom navigation */
 .nav-mobile {
@@ -50,16 +52,13 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   position: fixed;
-  left: 10px;
-  right: 10px;
-  bottom: 10px;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 20;
-  padding: 6px;
-  background: color-mix(in srgb, var(--card-elevated) 92%, transparent);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  box-shadow: var(--shadow-lg);
-  backdrop-filter: blur(12px);
+  padding: 6px 8px;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
 }
 
 .nav-mobile .nav-btn {
@@ -68,30 +67,30 @@
   align-content: center;
   gap: 2px;
   padding: 6px 4px;
-  min-height: 50px;
-  border-radius: 14px;
-  border: 0;
+  min-height: 48px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
   background: transparent;
-  font-size: 0.72rem;
-  font-weight: 650;
-  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--body);
   cursor: pointer;
 }
 
-.nav-mobile .nav-btn svg { width: 20px; height: 20px; }
+.nav-mobile .nav-btn svg { width: 19px; height: 19px; }
 .nav-mobile .nav-btn.is-active {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: 700;
 }
 
 /* Desktop sidebar rail */
-.sidebar {
-  display: none;
-}
+.sidebar { display: none; }
 
 .shell-body {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -99,19 +98,19 @@
 
 .view:not([hidden]) {
   display: grid;
-  gap: 14px;
-  animation: viewFade 160ms ease-out;
+  gap: 16px;
+  animation: viewFade 140ms ease-out;
 }
 
 @keyframes viewFade {
-  from { opacity: 0; transform: translateY(4px); }
+  from { opacity: 0; transform: translateY(3px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Bento grid on Home */
+/* Home Bento grid */
 .home-sections {
   display: grid;
-  gap: 14px;
+  gap: 16px;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
 }
@@ -130,10 +129,10 @@
     padding: 20px 24px 32px;
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
     align-items: start;
-    gap: 20px;
+    gap: 24px;
   }
   #app.is-sidebar-collapsed {
-    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-columns: 68px minmax(0, 1fr);
   }
   #app.is-sidebar-collapsed .sidebar-label,
   #app.is-sidebar-collapsed .sidebar-brand-text {
@@ -141,61 +140,59 @@
   }
   #app.is-sidebar-collapsed .sidebar-btn {
     justify-content: center;
-    padding: 10px;
+    padding: 8px;
   }
   .nav-mobile { display: none; }
   .sidebar {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
     position: sticky;
     top: 20px;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 12px;
-    box-shadow: var(--shadow-sm);
+    background: var(--bg);
+    border-right: 1px solid var(--line);
+    padding: 4px 12px 12px 0;
   }
   .sidebar-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 4px 4px 10px;
+    padding: 4px 0 12px;
     border-bottom: 1px solid var(--line);
-    margin-bottom: 4px;
+    margin-bottom: 6px;
   }
   .sidebar-nav {
     display: grid;
-    gap: 4px;
+    gap: 2px;
   }
   .sidebar-btn {
     display: flex;
     align-items: center;
     gap: 10px;
     width: 100%;
-    min-height: 42px;
+    min-height: 40px;
     padding: 8px 12px;
-    border-radius: 12px;
-    border: 0;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
     background: transparent;
-    color: var(--muted);
+    color: var(--body);
     font-weight: 600;
-    font-size: 0.94rem;
+    font-size: 14px;
     cursor: pointer;
     text-align: left;
-    transition: background 140ms ease, color 140ms ease;
   }
   .sidebar-btn:hover {
     background: var(--bg-2);
     color: var(--ink);
   }
   .sidebar-btn.is-active {
-    background: var(--accent);
-    color: var(--accent-ink);
+    background: var(--card);
+    border-color: var(--line);
+    color: var(--ink);
     font-weight: 700;
   }
-  .sidebar-btn svg { width: 19px; height: 19px; flex: none; }
+  .sidebar-btn svg { width: 18px; height: 18px; flex: none; }
 }
 
 @media (min-width: 1240px) {

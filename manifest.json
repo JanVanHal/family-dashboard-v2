@@ -4,8 +4,8 @@
   "description": "Warm Bento family dashboard for calendar, chores, to-dos, meals, and weather.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f5f0e9",
-  "theme_color": "#c4623e",
+  "background_color": "#eeefe9",
+  "theme_color": "#f7a501",
   "icons": [
     {
       "src": "icons/icon.svg",

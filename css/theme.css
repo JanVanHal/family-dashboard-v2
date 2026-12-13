@@ -13,7 +13,7 @@
   min-width: 96px;
   min-height: 0;
   padding: 10px 12px 12px;
-  border-radius: 16px;
+  border-radius: var(--radius);
   border: 2px solid var(--line);
   background: var(--bg);
   cursor: pointer;
@@ -38,9 +38,9 @@
 }
 .palette-swatch span { flex: 1; display: block; }
 
-.palette-choice[data-palette-choice="terracotta"] .palette-swatch span:nth-child(1) { background: #f4efe8; }
-.palette-choice[data-palette-choice="terracotta"] .palette-swatch span:nth-child(2) { background: #fffaf4; }
-.palette-choice[data-palette-choice="terracotta"] .palette-swatch span:nth-child(3) { background: #c4623e; }
+.palette-choice[data-palette-choice="terracotta"] .palette-swatch span:nth-child(1) { background: #eeefe9; }
+.palette-choice[data-palette-choice="terracotta"] .palette-swatch span:nth-child(2) { background: #ffffff; }
+.palette-choice[data-palette-choice="terracotta"] .palette-swatch span:nth-child(3) { background: #f7a501; }
 .palette-choice[data-palette-choice="ocean"] .palette-swatch span:nth-child(1) { background: #e8f1f6; }
 .palette-choice[data-palette-choice="ocean"] .palette-swatch span:nth-child(2) { background: #f5fafc; }
 .palette-choice[data-palette-choice="ocean"] .palette-swatch span:nth-child(3) { background: #0c5f8f; }
