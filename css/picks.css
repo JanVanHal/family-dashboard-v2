@@ -1,0 +1,45 @@
+.place-form { display: grid; gap: 12px; }
+.place-hit { width: 100%; text-align: left; }
+
+.pick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pick-label { font-weight: 650; margin: 0; }
+.pick-btn, .pick-swatch {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  padding: 0;
+  cursor: pointer;
+}
+.pick-btn {
+  background: var(--bg);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+.pick-swatch { border-color: transparent; }
+.pick-btn.is-on, .pick-swatch.is-on {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.weather-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wx-icon {
+  width: 42px;
+  height: 42px;
+  color: var(--accent);
+  flex: none;
+}
+.forecast-day .wx-icon {
+  width: 28px;
+  height: 28px;
+  margin: 4px 0;
+}

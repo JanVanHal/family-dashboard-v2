@@ -1,0 +1,148 @@
+/* Colour sets. Terracotta is the default in style.css.
+   These rules sit on html so they beat the default in both modes. */
+.palette-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.palette-choice {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  min-width: 96px;
+  min-height: 0;
+  padding: 10px 12px 12px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.palette-choice.is-active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.palette-choice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.palette-swatch {
+  display: flex;
+  width: 76px;
+  height: 28px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(20, 16, 12, 0.18);
+}
+.palette-swatch span { flex: 1; display: block; }
+
+.palette-choice[data-palette-choice="terracotta"] .palette-swatch span:nth-child(1) { background: #f4efe8; }
+.palette-choice[data-palette-choice="terracotta"] .palette-swatch span:nth-child(2) { background: #fffaf4; }
+.palette-choice[data-palette-choice="terracotta"] .palette-swatch span:nth-child(3) { background: #c4623e; }
+.palette-choice[data-palette-choice="ocean"] .palette-swatch span:nth-child(1) { background: #e8f1f6; }
+.palette-choice[data-palette-choice="ocean"] .palette-swatch span:nth-child(2) { background: #f5fafc; }
+.palette-choice[data-palette-choice="ocean"] .palette-swatch span:nth-child(3) { background: #0c5f8f; }
+.palette-choice[data-palette-choice="forest"] .palette-swatch span:nth-child(1) { background: #eef4ee; }
+.palette-choice[data-palette-choice="forest"] .palette-swatch span:nth-child(2) { background: #f7fbf6; }
+.palette-choice[data-palette-choice="forest"] .palette-swatch span:nth-child(3) { background: #1a5c38; }
+.palette-choice[data-palette-choice="lavender"] .palette-swatch span:nth-child(1) { background: #f3eff7; }
+.palette-choice[data-palette-choice="lavender"] .palette-swatch span:nth-child(2) { background: #fbf8fd; }
+.palette-choice[data-palette-choice="lavender"] .palette-swatch span:nth-child(3) { background: #5c3d86; }
+
+html[data-palette="ocean"]:not([data-theme="dark"]) {
+  --bg: #e8f1f6;
+  --bg-2: #d5e5f0;
+  --card: #f5fafc;
+  --ink: #122433;
+  --muted: #3a5164;
+  --line: #c5d6e4;
+  --accent: #0c5f8f;
+  --accent-soft: rgba(12, 95, 143, 0.12);
+  --accent-ink: #ffffff;
+  --card-elevated: #ffffff;
+  --sage: #0e665c;
+  --mark: #7eb4d4;
+  --shadow: 0 10px 30px rgba(18, 48, 72, 0.08);
+}
+
+html[data-palette="ocean"][data-theme="dark"] {
+  --bg: #0d161d;
+  --bg-2: #142430;
+  --card: #1a2c3a;
+  --ink: #e7f2f8;
+  --muted: #b7cad8;
+  --line: #2d4456;
+  --accent: #8ecff2;
+  --accent-soft: rgba(142, 207, 242, 0.16);
+  --accent-ink: #06202c;
+  --card-elevated: #223849;
+  --sage: #8ed9cc;
+  --mark: #3d7ea3;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+}
+
+html[data-palette="forest"]:not([data-theme="dark"]) {
+  --bg: #eef4ee;
+  --bg-2: #dce8dc;
+  --card: #f7fbf6;
+  --ink: #172418;
+  --muted: #3c5142;
+  --line: #c9dacb;
+  --accent: #1a5c38;
+  --accent-soft: rgba(26, 92, 56, 0.12);
+  --accent-ink: #ffffff;
+  --card-elevated: #ffffff;
+  --sage: #0f5c54;
+  --mark: #8fbf90;
+  --shadow: 0 10px 30px rgba(24, 52, 28, 0.08);
+}
+
+html[data-palette="forest"][data-theme="dark"] {
+  --bg: #101612;
+  --bg-2: #18211b;
+  --card: #1c2820;
+  --ink: #eef6ee;
+  --muted: #b7cbb8;
+  --line: #314238;
+  --accent: #8fd4a6;
+  --accent-soft: rgba(143, 212, 166, 0.16);
+  --accent-ink: #0c1f14;
+  --card-elevated: #233329;
+  --sage: #d7c48a;
+  --mark: #3e7a4e;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+}
+
+html[data-palette="lavender"]:not([data-theme="dark"]) {
+  --bg: #f3eff7;
+  --bg-2: #e5deef;
+  --card: #fbf8fd;
+  --ink: #24182f;
+  --muted: #564866;
+  --line: #d9d0e6;
+  --accent: #5c3d86;
+  --accent-soft: rgba(92, 61, 134, 0.12);
+  --accent-ink: #ffffff;
+  --card-elevated: #ffffff;
+  --sage: #1f6554;
+  --mark: #c4b0e0;
+  --shadow: 0 10px 30px rgba(48, 32, 72, 0.08);
+}
+
+html[data-palette="lavender"][data-theme="dark"] {
+  --bg: #15131b;
+  --bg-2: #211c2b;
+  --card: #292334;
+  --ink: #f6f0fa;
+  --muted: #cec2da;
+  --line: #433b52;
+  --accent: #d4b8f4;
+  --accent-soft: rgba(212, 184, 244, 0.16);
+  --accent-ink: #241433;
+  --card-elevated: #332c40;
+  --sage: #9ed9c8;
+  --mark: #7d62a8;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+}

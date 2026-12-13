@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c4623e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Family Home</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem("family-dashboard-theme");
+        var palette = localStorage.getItem("family-dashboard-palette");
+        if (mode !== "dark" && mode !== "light") {
+          mode = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", mode);
+        if (palette === "terracotta" || palette === "ocean" || palette === "forest" || palette === "lavender") {
+          document.documentElement.setAttribute("data-palette", palette);
+        }
+      } catch (err) {
+        /* storage blocked; terracotta light stays the default */
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/views.css">
+  <link rel="stylesheet" href="css/picks.css">
+  <link rel="stylesheet" href="css/clock.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div id="app">
+    <!-- Desktop Sidebar Rail -->
+    <aside class="sidebar" id="sidebar" hidden aria-label="Main navigation">
+      <div class="sidebar-head">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+          </span>
+          <div class="sidebar-brand-text">
+            <p class="brand-kicker" id="sidebar-place">Chiang Rai</p>
+            <strong>Family Home</strong>
+          </div>
+        </div>
+        <button type="button" id="sidebar-collapse" class="icon-btn" aria-label="Collapse sidebar" title="Collapse sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <button type="button" class="sidebar-btn nav-btn is-active" data-view="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+          <span class="sidebar-label">Home</span>
+        </button>
+        <button type="button" class="sidebar-btn nav-btn" data-view="calendar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span class="sidebar-label">Calendar</span>
+        </button>
+        <button type="button" class="sidebar-btn nav-btn" data-view="lists">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
+          <span class="sidebar-label">Lists</span>
+        </button>
+        <button type="button" class="sidebar-btn nav-btn" data-view="meals">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a4 4 0 0 0 4 4v7M8 3v7M16 3v18M16 3c2.5 0 4 2 4 5s-1.5 5-4 5"/></svg>
+          <span class="sidebar-label">Meals</span>
+        </button>
+        <button type="button" class="sidebar-btn nav-btn" data-view="messages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="sidebar-label">Board</span>
+        </button>
+        <button type="button" class="sidebar-btn nav-btn" data-view="mail">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          <span class="sidebar-label">Mail</span>
+        </button>
+        <button type="button" class="sidebar-btn nav-btn" data-view="members">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="sidebar-label">Family</span>
+        </button>
+        <button type="button" class="sidebar-btn nav-btn" data-view="info">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span class="sidebar-label">Info</span>
+        </button>
+        <button type="button" class="sidebar-btn nav-btn" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+          <span class="sidebar-label">Settings</span>
+        </button>
+      </nav>
+    </aside>
+
+    <div class="shell-body">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+          </span>
+          <div>
+            <p id="brand-place" class="brand-kicker">Chiang Rai</p>
+            <h1>Family Home</h1>
+          </div>
+        </div>
+        <div class="top-actions">
+          <p id="who" class="who" hidden></p>
+          <button type="button" id="sync-pill" class="sync-pill" hidden title="Click to refresh now">
+            <span class="sync-dot" aria-hidden="true"></span>
+            <span id="sync-note">Synced</span>
+          </button>
+          <button type="button" id="quick-add-btn" class="btn primary sm" hidden title="Quick add (Ctrl+K)">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Quick add</span>
+          </button>
+          <button type="button" id="theme-toggle" class="btn ghost sm" aria-label="Toggle colour mode">Theme</button>
+          <button type="button" id="sign-out" class="btn ghost sm" hidden>Sign out</button>
+        </div>
+      </header>
+
+      <!-- Member Filter Bar -->
+      <div id="member-filter-bar" class="member-filter-bar" hidden aria-label="Filter by family member"></div>
+
+      <main id="main">
+        <section id="view-setup" class="view" hidden>
+          <article class="card setup-card">
+            <div id="weather-setup" class="weather-slot weather-inline">Loading weather…</div>
+            <h2>Google setup</h2>
+            <p>Paste the Google OAuth Client ID and the Google Sheet ID for this family.</p>
+            <p class="muted">How to get them is in the README.</p>
+            <form id="setup-form" class="setup-form">
+              <label>Google OAuth Client ID
+                <input id="setup-client" type="text" autocomplete="off" spellcheck="false" required>
+              </label>
+              <label>Google Sheet ID
+                <input id="setup-sheet" type="text" autocomplete="off" spellcheck="false" required>
+              </label>
+              <div class="setup-actions">
+                <button type="submit" class="btn primary">Save</button>
+              </div>
+            </form>
+            <div id="setup-after" class="setup-actions" hidden>
+              <button type="button" id="setup-copy" class="btn">Copy family link</button>
+              <button type="button" id="setup-signin" class="btn primary" hidden>Sign in with Google</button>
+            </div>
+            <p id="setup-status" class="muted"></p>
+            <p id="setup-copy-status" class="muted" hidden></p>
+            <p id="setup-error" class="error" hidden></p>
+          </article>
+        </section>
+
+        <section id="view-signin" class="view" hidden>
+          <article class="card setup-card">
+            <div id="weather-signin" class="weather-slot weather-inline">Loading weather…</div>
+            <h2>Welcome home</h2>
+            <p>Sign in with your own Google account. The dashboard reads your calendars, the latest mail in your inbox, and the shared family sheet.</p>
+            <button type="button" id="sign-in" class="btn primary">Sign in with Google</button>
+            <p id="auth-error" class="error" hidden></p>
+          </article>
+        </section>
+
+        <section id="view-home" class="view" hidden>
+          <div id="home-sections" class="home-sections">
+            <article class="card clock-card home-section" id="clock-local" data-section="clock-local">
+              <header class="section-head">
+                <button type="button" class="drag-handle" aria-label="Drag Local">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+                </button>
+                <h2>Local</h2>
+                <div class="section-actions">
+                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Local" title="Hide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
+                  </button>
+                </div>
+              </header>
+              <div class="section-body">
+                <p id="clock-zone" class="kicker clock-zone"></p>
+                <p id="clock-time" class="clock">--:--:--</p>
+                <p id="clock-date" class="clock-date"></p>
+              </div>
+            </article>
+
+            <article class="card clock-card home-section" id="clock-amsterdam-card" data-section="clock-amsterdam">
+              <header class="section-head">
+                <button type="button" class="drag-handle" aria-label="Drag Amsterdam">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+                </button>
+                <h2>Amsterdam</h2>
+                <div class="section-actions">
+                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Amsterdam" title="Hide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
+                  </button>
+                </div>
+              </header>
+              <div class="section-body">
+                <p class="kicker">Europe/Amsterdam</p>
+                <p id="clock-amsterdam" class="clock">--:--:--</p>
+                <p id="clock-amsterdam-date" class="clock-date"></p>
+              </div>
+            </article>
+
+            <article class="card home-section" data-section="weather">
+              <header class="section-head">
+                <button type="button" class="drag-handle" aria-label="Drag Weather">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+                </button>
+                <h2>Weather</h2>
+                <div class="section-actions">
+                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Weather" title="Hide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
+                  </button>
+                </div>
+              </header>
+              <div class="section-body">
+                <div id="home-weather" class="weather-slot">Loading weather…</div>
+              </div>
+            </article>
+
+            <article class="card home-section bento-wide" data-section="events">
+              <header class="section-head">
+                <button type="button" class="drag-handle" aria-label="Drag Today">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+                </button>
+                <h2>Today <span id="badge-today" class="count-badge" hidden>0</span></h2>
+                <div class="section-actions">
+                  <button type="button" class="view-all-link" data-jump="calendar">Calendar →</button>
+                  <button type="button" id="home-add-event" class="icon-add" aria-label="Add event">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Today" title="Hide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
+                  </button>
+                </div>
+              </header>
+              <div class="section-body">
+                <p id="events-error" class="js-events-error error" hidden></p>
+                <p id="today-events-error" class="error" hidden></p>
+                <ul id="today-events" class="list"></ul>
+              </div>
+            </article>
+
+            <article class="card home-section" data-section="tomorrow">
+              <header class="section-head">
+                <button type="button" class="drag-handle" aria-label="Drag Tomorrow">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+                </button>
+                <h2>Tomorrow <span id="badge-tomorrow" class="count-badge" hidden>0</span></h2>
+                <div class="section-actions">
+                  <button type="button" id="home-add-tomorrow" class="icon-add" aria-label="Add event">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Tomorrow" title="Hide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
+                  </button>
+                </div>
+              </header>
+              <div class="section-body">
+                <p id="tomorrow-events-error" class="error" hidden></p>
+                <ul id="tomorrow-events" class="list"></ul>
+              </div>
+            </article>
+
+            <article class="card home-section" data-section="chores">
+              <header class="section-head">
+                <button type="button" class="drag-handle" aria-label="Drag Open chores">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+                </button>
+                <h2>Open chores <span id="badge-chores" class="count-badge" hidden>0</span></h2>
+                <div class="section-actions">
+                  <button type="button" class="view-all-link" data-jump="chores">View all →</button>
+                  <button type="button" id="home-add-chore" class="icon-add" aria-label="Add chore">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Open chores" title="Hide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
+                  </button>
+                </div>
+              </header>
+              <div class="section-body">
+                <ul id="home-chores" class="list"></ul>
+              </div>
+            </article>
+
+            <article class="card home-section" data-section="todos">
+              <header class="section-head">
+                <button type="button" class="drag-handle" aria-label="Drag Open to-dos">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+                </button>
+                <h2>Open to-dos <span id="badge-todos" class="count-badge" hidden>0</span></h2>
+                <div class="section-actions">
+                  <button type="button" class="view-all-link" data-jump="todos">View all →</button>
+                  <button type="button" id="home-add-todo" class="icon-add" aria-label="Add to-do">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Open to-dos" title="Hide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
+                  </button>
+                </div>
+              </header>
+              <div class="section-body">
+                <ul id="home-todos" class="list"></ul>
+              </div>
+            </article>
+
+            <article class="card home-section" data-section="meals">
+              <header class="section-head">
+                <button type="button" class="drag-handle" aria-label="Drag Today's meals">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+                </button>
+                <h2>Today's meals</h2>
+                <div class="section-actions">
+                  <button type="button" class="view-all-link" data-jump="meals">Week →</button>
+                  <button type="button" id="home-add-meal" class="icon-add" aria-label="Add meal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Today's meals" title="Hide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
+                  </button>
+                </div>
+              </header>
+              <div class="section-body">
+                <ul id="home-meals" class="list"></ul>
+              </div>
+            </article>
+
+            <article class="card home-section" data-section="messages">
+              <header class="section-head">
+                <button type="button" class="drag-handle" aria-label="Drag Messages">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+                </button>
+                <h2>Messages <span id="badge-messages" class="count-badge" hidden>0</span></h2>
+                <div class="section-actions">
+                  <button type="button" class="view-all-link" data-jump="messages">Board →</button>
+                  <button type="button" id="home-add-message" class="icon-add" aria-label="Add message">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Messages" title="Hide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
+                  </button>
+                </div>
+              </header>
+              <div class="section-body">
+                <ul id="home-messages" class="list"></ul>
+              </div>
+            </article>
+
+            <article class="card home-section" data-section="mail">
+              <header class="section-head">
+                <button type="button" class="drag-handle" aria-label="Drag Mail">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+                </button>
+                <h2>Mail <span id="badge-mail" class="count-badge" hidden>0</span></h2>
+                <div class="section-actions">
+                  <button type="button" class="view-all-link" data-jump="mail">Inbox →</button>
+                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Mail" title="Hide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
+                  </button>
+                </div>
+              </header>
+              <div class="section-body">
+                <ul id="home-mail" class="list"></ul>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="view-calendar" class="view" hidden>
+          <div class="toolbar">
+            <div class="seg" role="group" aria-label="Calendar range">
+              <button type="button" class="seg-btn is-active" data-cal-mode="week">Week</button>
+              <button type="button" class="seg-btn" data-cal-mode="month">Month</button>
+            </div>
+            <div class="toolbar-nav">
+              <button type="button" id="cal-prev" class="btn sm">Previous</button>
+              <button type="button" id="cal-today" class="btn sm">Today</button>
+              <button type="button" id="cal-next" class="btn sm">Next</button>
+            </div>
+            <h2 id="cal-title" class="toolbar-title"></h2>
+            <button type="button" id="cal-add" class="btn primary">Add event</button>
+          </div>
+          <div id="cal-grid" class="cal-grid"></div>
+          <article id="cal-day" class="card cal-day" hidden>
+            <header class="section-head">
+              <h2 id="cal-day-title">Day</h2>
+              <button type="button" id="cal-day-close" class="btn ghost sm">Close</button>
+            </header>
+            <ul id="cal-day-list" class="list"></ul>
+          </article>
+          <p id="cal-events-error" class="js-events-error error" hidden></p>
+          <p id="cal-status" class="muted"></p>
+        </section>
+
+        <!-- Unified Lists View (Shop | Chores | To-dos) -->
+        <section id="view-lists" class="view" hidden>
+          <div class="toolbar">
+            <div class="seg" role="group" aria-label="List type">
+              <button type="button" class="seg-btn is-active" data-list-tab="shopping">Shop</button>
+              <button type="button" class="seg-btn" data-list-tab="chores">Chores</button>
+              <button type="button" class="seg-btn" data-list-tab="todos">To-dos</button>
+            </div>
+          </div>
+
+          <div id="panel-shopping" class="list-panel">
+            <div class="toolbar">
+              <h2 class="toolbar-title">Shopping</h2>
+              <button type="button" id="shop-copy" class="btn sm">Copy list</button>
+            </div>
+            <p class="muted">Shared list. Assign someone and tick an item when it is done. Star an item to keep it as a favourite.</p>
+            <form id="shop-form" class="composer">
+              <input id="shop-text" type="text" maxlength="140" placeholder="Add an item" autocomplete="off" required>
+              <select id="shop-person" aria-label="Person"></select>
+              <button type="submit" class="btn primary">Add</button>
+            </form>
+            <p class="fav-label">Favourites</p>
+            <div id="shop-favs" class="chips" role="group" aria-label="Shopping favourites"></div>
+            <ul id="shop-list" class="list"></ul>
+            <p id="shop-status" class="muted"></p>
+          </div>
+
+          <div id="panel-chores" class="list-panel" hidden>
+            <div class="toolbar">
+              <h2 class="toolbar-title">Chores</h2>
+              <button type="button" id="chore-copy" class="btn sm">Copy list</button>
+            </div>
+            <p class="muted">Shared chores. Assign someone and tick the box when it is done. Star a chore to keep it as a favourite.</p>
+            <form id="chore-form" class="composer">
+              <input id="chore-text" type="text" maxlength="140" placeholder="Add a chore" autocomplete="off" required>
+              <select id="chore-person" aria-label="Person"></select>
+              <button type="submit" class="btn primary">Add</button>
+            </form>
+            <p class="fav-label">Favourites</p>
+            <div id="chore-favs" class="chips" role="group" aria-label="Chore favourites"></div>
+            <ul id="chore-list" class="list"></ul>
+            <p id="chore-status" class="muted"></p>
+          </div>
+
+          <div id="panel-todos" class="list-panel" hidden>
+            <div class="toolbar">
+              <h2 class="toolbar-title">To-dos</h2>
+              <button type="button" id="todo-copy" class="btn sm">Copy list</button>
+            </div>
+            <p class="muted">Shared to-dos. Assign someone and tick the box when it is done. Star a to-do to keep it as a favourite.</p>
+            <form id="todo-form" class="composer">
+              <input id="todo-text" type="text" maxlength="140" placeholder="Add a to-do" autocomplete="off" required>
+              <select id="todo-person" aria-label="Person"></select>
+              <button type="submit" class="btn primary">Add</button>
+            </form>
+            <p class="fav-label">Favourites</p>
+            <div id="todo-favs" class="chips" role="group" aria-label="To-do favourites"></div>
+            <ul id="todo-list" class="list"></ul>
+            <p id="todo-status" class="muted"></p>
+          </div>
+        </section>
+
+        <section id="view-members" class="view" hidden>
+          <div class="toolbar">
+            <h2 class="toolbar-title">Family members</h2>
+            <button type="button" id="member-add" class="btn primary">Add member</button>
+          </div>
+          <ul id="member-list" class="member-list"></ul>
+          <p id="member-status" class="muted"></p>
+        </section>
+
+        <section id="view-mail" class="view" hidden>
+          <div class="toolbar">
+            <h2 class="toolbar-title">Inbox</h2>
+            <button type="button" id="mail-refresh" class="btn sm">Refresh</button>
+          </div>
+          <p id="mail-zone-note" class="muted" data-zone-note="mail">Latest 10 messages in this Google account's inbox. Read only. Each one opens in Gmail.</p>
+          <div id="mail-chips" class="chips" role="group" aria-label="Mail filters"></div>
+          <ul id="mail-list" class="list"></ul>
+          <p id="mail-status" class="muted"></p>
+        </section>
+
+        <section id="view-messages" class="view" hidden>
+          <div class="toolbar">
+            <h2 class="toolbar-title">Message board</h2>
+          </div>
+          <p id="msg-zone-note" class="muted" data-zone-note="messages">Short notes for the family. Newest first. Times are Bangkok time.</p>
+          <form id="msg-form" class="composer">
+            <input id="msg-text" type="text" maxlength="280" placeholder="Write a short note" autocomplete="off" required>
+            <button type="submit" class="btn primary">Post</button>
+          </form>
+          <ul id="msg-list" class="list"></ul>
+          <p id="msg-status" class="muted"></p>
+        </section>
+
+        <section id="view-meals" class="view" hidden>
+          <div class="toolbar">
+            <h2 class="toolbar-title">Meals</h2>
+            <button type="button" id="meal-copy-week" class="btn sm">Copy last week</button>
+            <button type="button" id="meal-to-shop" class="btn sm">Add to Shop</button>
+            <button type="button" id="meal-copy" class="btn sm">Copy list</button>
+          </div>
+          <p class="muted">Monday to Sunday, breakfast, lunch, and dinner. Star a dish, then tap a favourite to place it.</p>
+          <p class="fav-label">Favourites</p>
+          <div id="meal-favs" class="chips" role="group" aria-label="Meal favourites"></div>
+          <div id="meal-grid" class="meal-grid"></div>
+          <p id="meal-status" class="muted"></p>
+        </section>
+
+        <section id="view-info" class="view" hidden>
+          <div class="toolbar">
+            <h2 class="toolbar-title">Important info</h2>
+          </div>
+          <p class="muted">Shared notes such as wifi, a doctor, or an emergency number. Anyone who can edit the family sheet can read them.</p>
+          <form id="info-form" class="composer">
+            <input id="info-label" type="text" maxlength="40" placeholder="Label" autocomplete="off" required>
+            <input id="info-value" type="text" maxlength="200" placeholder="Details" autocomplete="off" required>
+            <button type="submit" id="info-save" class="btn primary">Add</button>
+            <button type="button" id="info-cancel" class="btn ghost" hidden>Cancel</button>
+          </form>
+          <ul id="info-list" class="list"></ul>
+          <p id="info-status" class="muted"></p>
+        </section>
+
+        <section id="view-settings" class="view" hidden>
+          <article class="card">
+            <h2>Google setup</h2>
+            <div id="google-setup-status"></div>
+            <div class="setup-actions">
+              <button type="button" id="settings-change" class="btn">Change</button>
+              <button type="button" id="settings-copy" class="btn">Copy family link</button>
+              <button type="button" id="settings-clear" class="btn danger">Clear</button>
+            </div>
+            <p id="settings-copy-status" class="muted" hidden></p>
+          </article>
+          <article class="card">
+            <h2>Colours</h2>
+            <p class="muted">Saved on this browser. Each set works in light and dark mode.</p>
+            <div class="palette-choices" role="group" aria-label="Colour set">
+              <button type="button" class="palette-choice is-active" data-palette-choice="terracotta" aria-pressed="true">
+                <span class="palette-swatch" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span>Terracotta</span>
+              </button>
+              <button type="button" class="palette-choice" data-palette-choice="ocean" aria-pressed="false">
+                <span class="palette-swatch" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span>Ocean</span>
+              </button>
+              <button type="button" class="palette-choice" data-palette-choice="forest" aria-pressed="false">
+                <span class="palette-swatch" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span>Forest</span>
+              </button>
+              <button type="button" class="palette-choice" data-palette-choice="lavender" aria-pressed="false">
+                <span class="palette-swatch" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span>Lavender</span>
+              </button>
+            </div>
+          </article>
+          <article class="card">
+            <h2>Home layout</h2>
+            <p class="muted">Put the home cards back in their original order and show every card.</p>
+            <button type="button" id="home-reset-layout" class="btn">Reset layout</button>
+          </article>
+          <article class="card">
+            <h2>Place and time</h2>
+            <p class="muted">Weather uses this place. Dates and times use this timezone. Amounts use this currency.</p>
+            <form id="place-form" class="place-form">
+              <label>Weather location
+                <input id="place-query" type="search" placeholder="Search for a place" autocomplete="off">
+              </label>
+              <div class="setup-actions">
+                <button type="button" id="place-search" class="btn">Search</button>
+              </div>
+              <ul id="place-results" class="list"></ul>
+              <p id="place-current" class="muted"></p>
+              <label>Timezone
+                <select id="place-zone"></select>
+              </label>
+              <label>Currency
+                <select id="place-currency">
+                  <option value="THB">THB</option>
+                  <option value="EUR">EUR</option>
+                  <option value="USD">USD</option>
+                </select>
+              </label>
+              <div class="setup-actions">
+                <button type="submit" class="btn primary">Save</button>
+              </div>
+            </form>
+            <p id="place-status" class="muted"></p>
+          </article>
+          <article class="card">
+            <h2>Calendars</h2>
+            <p class="muted">Show or hide each Google calendar for this account.</p>
+            <ul id="cal-choice-list" class="list"></ul>
+            <p id="cal-choice-status" class="muted"></p>
+          </article>
+          <article class="card">
+            <h2>Mail filters</h2>
+            <p class="muted">Chips above the inbox.</p>
+            <form id="filter-form" class="composer">
+              <input id="filter-name" type="text" maxlength="24" placeholder="Filter name" autocomplete="off" required>
+              <input id="filter-from" type="text" maxlength="80" placeholder="Sender words" autocomplete="off">
+              <input id="filter-subject" type="text" maxlength="80" placeholder="Subject words" autocomplete="off">
+              <button type="submit" id="filter-save" class="btn primary">Add filter</button>
+              <button type="button" id="filter-cancel" class="btn ghost" hidden>Cancel</button>
+            </form>
+            <ul id="filter-list" class="list"></ul>
+            <p id="filter-status" class="muted"></p>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile 4-tab Bottom Bar + More -->
+    <nav class="nav-mobile" id="nav" hidden aria-label="Main">
+      <button type="button" class="nav-btn is-active" data-view="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="calendar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span>Calendar</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="lists">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
+        <span>Lists</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="messages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Board</span>
+      </button>
+      <button type="button" class="nav-btn" id="mobile-more-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg>
+        <span>More</span>
+      </button>
+    </nav>
+
+    <!-- More Drawer Dialog (Mobile) -->
+    <dialog id="more-dialog">
+      <div class="sheet-body">
+        <div class="dialog-head">
+          <h2>More</h2>
+          <button type="button" id="more-close" class="icon-btn" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="more-grid">
+          <button type="button" class="more-tile nav-btn" data-view="meals">Meals</button>
+          <button type="button" class="more-tile nav-btn" data-view="mail">Mail</button>
+          <button type="button" class="more-tile nav-btn" data-view="members">Family</button>
+          <button type="button" class="more-tile nav-btn" data-view="info">Info</button>
+          <button type="button" class="more-tile nav-btn" data-view="settings">Settings</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Quick Add Modal -->
+    <dialog id="quick-add-dialog">
+      <form id="quick-add-form">
+        <div class="dialog-head">
+          <h2>Quick add</h2>
+          <button type="button" id="quick-add-close" class="icon-btn" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="seg" role="group" aria-label="Item type">
+          <button type="button" class="seg-btn is-active" data-qa-type="shopping">Shop</button>
+          <button type="button" class="seg-btn" data-qa-type="chores">Chore</button>
+          <button type="button" class="seg-btn" data-qa-type="todos">To-do</button>
+          <button type="button" class="seg-btn" data-qa-type="messages">Board</button>
+          <button type="button" class="seg-btn" data-qa-type="event">Event</button>
+        </div>
+        <label>What
+          <input id="qa-text" type="text" maxlength="200" placeholder="Milk, take out trash, dentist..." required autocomplete="off">
+        </label>
+        <div id="qa-person-wrap">
+          <label>Who
+            <select id="qa-person"></select>
+          </label>
+        </div>
+        <div id="qa-date-wrap" class="row-2" hidden>
+          <label>Date
+            <input id="qa-date" type="date">
+          </label>
+          <label>Time
+            <input id="qa-time" type="time">
+          </label>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" id="quick-add-cancel" class="btn ghost">Cancel</button>
+          <button type="submit" class="btn primary">Add</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="shift-dialog">
+      <form id="shift-form" method="dialog">
+        <h2 id="shift-dialog-title">Shift</h2>
+        <label>Member
+          <select id="shift-member" required></select>
+        </label>
+        <label>Day
+          <input id="shift-date" type="date" required>
+        </label>
+        <div class="row-2">
+          <label>Start
+            <input id="shift-start" type="time" required>
+          </label>
+          <label>End
+            <input id="shift-end" type="time" required>
+          </label>
+        </div>
+        <label class="check">
+          <input id="shift-repeat" type="checkbox">
+          Repeat every week
+        </label>
+        <p id="shift-zone-note" class="muted" data-zone-note="shift">Times are Bangkok time.</p>
+        <div class="dialog-actions">
+          <button type="button" id="shift-cancel" class="btn ghost">Cancel</button>
+          <button type="submit" class="btn primary" value="save">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="event-dialog">
+      <form id="event-form">
+        <h2 id="event-dialog-title">Add event</h2>
+        <label>Title
+          <input id="event-title" type="text" required maxlength="120" autocomplete="off">
+        </label>
+        <label>Date
+          <input id="event-date" type="date" required>
+        </label>
+        <label>Time
+          <input id="event-time" type="time">
+        </label>
+        <p id="event-zone-note" class="muted" data-zone-note="event">Bangkok time. Leave the time empty for an all-day event.</p>
+        <label>Who
+          <select id="event-who" required></select>
+        </label>
+        <label>Colour
+          <input id="event-colour" type="color" value="#c46b4a">
+        </label>
+        <p id="event-error" class="error" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" id="event-delete" class="btn danger" hidden>Delete</button>
+          <button type="button" id="event-cancel" class="btn ghost">Cancel</button>
+          <button type="submit" id="event-submit" class="btn primary" value="save">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="member-dialog">
+      <form id="member-form" method="dialog">
+        <h2 id="member-dialog-title">Family member</h2>
+        <label>Name
+          <input id="member-name" type="text" required maxlength="40" autocomplete="name">
+        </label>
+        <label>Google email
+          <input id="member-email" type="email" required autocomplete="email">
+        </label>
+        <label>Colour
+          <input id="member-colour" type="color" value="#c46b4a">
+        </label>
+        <div id="member-colours" class="pick-row" role="group" aria-label="Colour choices"></div>
+        <p class="muted">Ten colours, or the colour box for a custom one.</p>
+        <p class="pick-label">Emoji</p>
+        <div id="member-emojis" class="pick-row" role="group" aria-label="Emoji choices"></div>
+        <input id="member-emoji" type="hidden" value="">
+        <p class="muted">Pick one. Leave it unset to show their initial.</p>
+        <label class="check">
+          <input id="member-brussels" type="checkbox">
+          Also show Brussels time on shifts
+        </label>
+        <div class="dialog-actions">
+          <button type="button" id="member-cancel" class="btn ghost">Cancel</button>
+          <button type="submit" class="btn primary" value="save">Save</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/place.js"></script>
+  <script src="js/time.js"></script>
+  <script src="js/sheets.js"></script>
+  <script src="js/cache.js"></script>
+  <script src="js/favourites.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/members.js"></script>
+  <script src="js/schedules.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/localcal.js"></script>
+  <script src="js/calprefs.js"></script>
+  <script src="js/mailfilters.js"></script>
+  <script src="js/calday.js"></script>
+  <script src="js/calendar.js"></script>
+  <script src="js/weather.js"></script>
+  <script src="js/gmail.js"></script>
+  <script src="js/listModule.js"></script>
+  <script src="js/shopping.js"></script>
+  <script src="js/chores.js"></script>
+  <script src="js/todos.js"></script>
+  <script src="js/messages.js"></script>
+  <script src="js/meals.js"></script>
+  <script src="js/info.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

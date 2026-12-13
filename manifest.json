@@ -1,0 +1,17 @@
+{
+  "name": "Family Home",
+  "short_name": "Family Home",
+  "description": "Warm Bento family dashboard for calendar, chores, to-dos, meals, and weather.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f0e9",
+  "theme_color": "#c4623e",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
