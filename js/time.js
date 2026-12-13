@@ -304,6 +304,31 @@ const TIME = (function () {
     return iso;
   }
 
+  function convertWallTime(isoDate, hhmm, sourceZone, targetZoneOverride) {
+    if (!isoDate || !hhmm || !sourceZone || sourceZone === "local") {
+      return { date: isoDate, time: hhmm };
+    }
+    const tgt = targetZoneOverride || zone();
+    if (sourceZone === tgt) return { date: isoDate, time: hhmm };
+    const dBits = isoDate.split("-").map(Number);
+    const tBits = hhmm.split(":").map(Number);
+    if (dBits.length !== 3 || tBits.length < 2) return { date: isoDate, time: hhmm };
+    let guess = Date.UTC(dBits[0], dBits[1] - 1, dBits[2], tBits[0], tBits[1], 0);
+    const wanted = guess;
+    for (let i = 0; i < 2; i += 1) {
+      const p = parts(new Date(guess), sourceZone);
+      const shown = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+      const diff = wanted - shown;
+      if (diff === 0) break;
+      guess += diff;
+    }
+    const out = parts(new Date(guess), tgt);
+    return {
+      date: isoFromParts(out),
+      time: pad(out.hour) + ":" + pad(out.minute)
+    };
+  }
+
   return {
     get BANGKOK() { return zone(); },
     BRUSSELS: BRUSSELS,
@@ -329,6 +354,7 @@ const TIME = (function () {
     hmInZone: hmInZone,
     minutes: minutes,
     shiftEndIso: shiftEndIso,
-    wallToDate: wallToDate
+    wallToDate: wallToDate,
+    convertWallTime: convertWallTime
   };
 })();

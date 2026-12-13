@@ -188,9 +188,49 @@ const EVENTS = (function () {
     }
   }
 
+  function fillTimezone() {
+    const select = document.getElementById("event-tz");
+    if (!select) return;
+    const tgt = TIME.zone();
+    const options = [
+      { value: "Asia/Bangkok", label: "BKK — Bangkok (Asia/Bangkok)" },
+      { value: "Europe/Amsterdam", label: "AMS — Amsterdam (Europe/Amsterdam)" }
+    ];
+    if (tgt !== "Asia/Bangkok" && tgt !== "Europe/Amsterdam") {
+      options.unshift({ value: tgt, label: "Dashboard local (" + TIME.zoneLabel() + ")" });
+    }
+    select.replaceChildren();
+    options.forEach(function (opt) {
+      const el = document.createElement("option");
+      el.value = opt.value;
+      el.textContent = opt.label;
+      select.append(el);
+    });
+    select.value = tgt;
+  }
+
+  function updateZonePreview() {
+    const note = document.getElementById("event-zone-note");
+    if (!note) return;
+    const tzEl = document.getElementById("event-tz");
+    const dateEl = document.getElementById("event-date");
+    const timeEl = document.getElementById("event-time");
+    const tz = tzEl ? tzEl.value : TIME.zone();
+    const date = dateEl ? dateEl.value : "";
+    const time = timeEl ? hm(timeEl.value) : "";
+    const tgt = TIME.zone();
+    if (!time || !tz || tz === tgt || tz === "local" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      note.textContent = TIME.zoneLabel() + " time. Leave the time empty for an all-day event.";
+      return;
+    }
+    const conv = TIME.convertWallTime(date, time, tz);
+    note.textContent = "Converts to " + conv.time + " " + TIME.zoneLabel() + " time" + (conv.date !== date ? " (" + conv.date + ")" : "") + ".";
+  }
+
   function openDialog(item, dateIso) {
     editing = item;
     fillWho(item ? item.memberId : "");
+    fillTimezone();
     const people = MEMBERS.list();
     document.getElementById("event-dialog-title").textContent = item ? "Edit event" : "Add event";
     document.getElementById("event-submit").textContent = item ? "Save" : "Add event";
@@ -203,6 +243,7 @@ const EVENTS = (function () {
     if (!item && picked) who.value = picked.id;
     const colour = item ? item.colour : (picked ? picked.colour : "#c46b4a");
     document.getElementById("event-colour").value = safeColour(colour);
+    updateZonePreview();
     setError(people.length ? "" : "Add someone on the Family page first.");
     document.getElementById("event-dialog").showModal();
   }
@@ -215,11 +256,20 @@ const EVENTS = (function () {
   }
 
   function draftFromForm() {
+    let date = document.getElementById("event-date").value;
+    let time = hm(document.getElementById("event-time").value);
+    const tzEl = document.getElementById("event-tz");
+    const tz = tzEl ? tzEl.value : "";
+    if (time && tz && tz !== "local" && tz !== TIME.zone() && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      const conv = TIME.convertWallTime(date, time, tz);
+      date = conv.date;
+      time = conv.time;
+    }
     return {
       id: editing ? editing.id : SHEETS.newId(),
       title: document.getElementById("event-title").value.trim().slice(0, 120),
-      date: document.getElementById("event-date").value,
-      time: hm(document.getElementById("event-time").value),
+      date: date,
+      time: time,
       memberId: document.getElementById("event-who").value,
       colour: safeColour(document.getElementById("event-colour").value)
     };
@@ -349,6 +399,13 @@ const EVENTS = (function () {
     document.getElementById("event-who").addEventListener("change", function () {
       const member = MEMBERS.byId(document.getElementById("event-who").value);
       if (member) document.getElementById("event-colour").value = safeColour(member.colour);
+    });
+    ["event-date", "event-time", "event-tz"].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", updateZonePreview);
+        el.addEventListener("change", updateZonePreview);
+      }
     });
     document.getElementById("cal-add").addEventListener("click", function () {
       const iso = CALENDAR.focusIso ? CALENDAR.focusIso() : TIME.todayIso();

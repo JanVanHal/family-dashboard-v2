@@ -435,12 +435,29 @@ const SYNC = (function () {
     }
   }
 
+  async function clearRemote() {
+    if (!isEnabled()) return { skipped: true, ok: true };
+    if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
+    dirty = false;
+    const res = await fetch(getUrl() + "/sync", {
+      method: "DELETE",
+      headers: { "X-Sync-Key": getCode() }
+    });
+    let payload = null;
+    try { payload = await res.json(); } catch (err) { /* ignore */ }
+    if (!res.ok) {
+      throw new Error((payload && payload.error) || ("Cloud reset failed (" + res.status + ")"));
+    }
+    return payload || { ok: true, cleared: true };
+  }
+
   return {
     consumeUrlParam: consumeUrlParam,
     bind: bind,
     syncNow: syncNow,
     pushNow: pushNow,
     schedulePush: schedulePush,
+    clearRemote: clearRemote,
     touchField: touchField,
     isEnabled: isEnabled,
     status: status,

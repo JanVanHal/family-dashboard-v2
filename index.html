@@ -575,6 +575,7 @@
               </label>
               <button type="button" id="local-reseed" class="btn">Reset demo data</button>
               <button type="button" id="local-clear" class="btn danger">Clear all data</button>
+              <button type="button" id="factory-reset" class="btn danger">Reset factory default</button>
             </div>
             <p id="local-data-status" class="muted"></p>
           </article>
@@ -778,6 +779,12 @@
         </label>
         <label>Time
           <input id="event-time" type="time">
+        </label>
+        <label>Timezone
+          <select id="event-tz">
+            <option value="Asia/Bangkok">BKK — Bangkok (Asia/Bangkok)</option>
+            <option value="Europe/Amsterdam">AMS — Amsterdam (Europe/Amsterdam)</option>
+          </select>
         </label>
         <p id="event-zone-note" class="muted" data-zone-note="event">Bangkok time. Leave the time empty for an all-day event.</p>
         <label>Who
