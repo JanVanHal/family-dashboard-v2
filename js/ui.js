@@ -174,15 +174,28 @@ const UI = (function () {
     }
   }
 
+  function paintSidebarToggle(btn, collapsed) {
+    btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    btn.setAttribute("aria-label", collapsed ? "Show sidebar" : "Hide sidebar");
+    btn.setAttribute("title", collapsed ? "Show sidebar" : "Hide sidebar");
+    btn.innerHTML = collapsed
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+  }
+
   function bindSidebar() {
     const app = document.getElementById("app");
     const btn = document.getElementById("sidebar-collapse");
     if (!app || !btn) return;
+    let initialCollapsed = false;
     try {
-      if (localStorage.getItem(SIDEBAR_KEY) === "1") app.classList.add("is-sidebar-collapsed");
+      initialCollapsed = localStorage.getItem(SIDEBAR_KEY) === "1";
+      if (initialCollapsed) app.classList.add("is-sidebar-collapsed");
     } catch (err) { /* ignore */ }
+    paintSidebarToggle(btn, initialCollapsed);
     btn.addEventListener("click", function () {
       const collapsed = app.classList.toggle("is-sidebar-collapsed");
+      paintSidebarToggle(btn, collapsed);
       try { localStorage.setItem(SIDEBAR_KEY, collapsed ? "1" : "0"); } catch (err) { /* ignore */ }
     });
   }
