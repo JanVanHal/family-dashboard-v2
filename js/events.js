@@ -31,7 +31,7 @@ const EVENTS = (function () {
   }
 
   function values(item) {
-    return [item.id, item.title, item.date, item.time, item.memberId, item.colour];
+    return [item.id, item.title, item.date, item.time, item.memberId, item.colour, item.uid || ""];
   }
 
   function hm(value) {
@@ -48,6 +48,7 @@ const EVENTS = (function () {
       time: parsed.time,
       memberId: String(row.memberId || "").trim(),
       colour: safeColour(row.colour),
+      uid: String(row.uid || "").trim(),
       _row: row._row
     };
   }
@@ -95,6 +96,7 @@ const EVENTS = (function () {
       time: item.time,
       memberId: item.memberId,
       colour: item.colour,
+      uid: item.uid || "",
       _row: item._row
     };
   }
@@ -111,6 +113,7 @@ const EVENTS = (function () {
       time: draft.time,
       memberId: draft.memberId,
       colour: safeColour(draft.colour),
+      uid: String(draft.uid || "").trim(),
       _row: rowNumber || 0
     };
     const index = items.findIndex(function (entry) { return entry.id === item.id; });
@@ -134,6 +137,7 @@ const EVENTS = (function () {
           time: hm(row.time),
           memberId: String(row.memberId || ""),
           colour: safeColour(row.colour),
+          uid: String(row.uid || ""),
           _row: Number(row._row) || 0
         });
       });
@@ -367,7 +371,11 @@ const EVENTS = (function () {
   }
 
   function isDuplicate(draft) {
+    const draftUid = String(draft && draft.uid || "").trim();
     return items.some(function (item) {
+      if (draftUid && item.uid && item.uid === draftUid && item.date === draft.date) {
+        return true;
+      }
       return item.date === draft.date && item.time === draft.time && item.title === draft.title;
     });
   }
@@ -392,6 +400,7 @@ const EVENTS = (function () {
         time: hm(d.time),
         memberId: d.memberId,
         colour: safeColour(d.colour),
+        uid: String(d.uid || "").trim(),
         _row: 0
       };
       const row = await SHEETS.append(TAB, values(item));

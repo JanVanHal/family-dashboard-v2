@@ -351,6 +351,7 @@
             </div>
             <h2 id="cal-title" class="toolbar-title"></h2>
             <div class="toolbar-nav">
+              <button type="button" id="cal-import-ics" class="btn">Import .ics</button>
               <button type="button" id="cal-import-csv" class="btn">Import CSV</button>
               <button type="button" id="cal-add" class="btn primary">Add event</button>
             </div>
@@ -769,6 +770,35 @@
       </form>
     </dialog>
 
+    <dialog id="ics-dialog">
+      <form id="ics-form">
+        <div class="dialog-head">
+          <h2>Import .ics calendar</h2>
+        </div>
+        <p class="muted">Supports Google Calendar and Microsoft 365 / Outlook (.ics) exports.</p>
+        <label>Calendar label (optional)
+          <input id="ics-label" type="text" maxlength="40" placeholder="e.g. Google, Work (optional)" autocomplete="off">
+        </label>
+        <label>.ics file
+          <input id="ics-file" type="file" accept=".ics,text/calendar" required>
+        </label>
+        <div class="row-2">
+          <label>Who
+            <select id="ics-who"></select>
+          </label>
+          <label>Colour
+            <input id="ics-colour" type="color" value="#3b82f6">
+          </label>
+        </div>
+        <p id="ics-preview" class="muted" hidden></p>
+        <p id="ics-error" class="error" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" id="ics-cancel" class="btn ghost">Cancel</button>
+          <button type="submit" id="ics-submit" class="btn primary" disabled>Import</button>
+        </div>
+      </form>
+    </dialog>
+
     <dialog id="member-dialog">
       <form id="member-form" method="dialog">
         <h2 id="member-dialog-title">Family member</h2>
@@ -814,6 +844,7 @@
   <script src="js/schedules.js"></script>
   <script src="js/events.js"></script>
   <script src="js/sling.js"></script>
+  <script src="js/ics.js"></script>
   <script src="js/localcal.js"></script>
   <script src="js/calprefs.js"></script>
   <script src="js/mailfilters.js"></script>

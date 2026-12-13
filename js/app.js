@@ -279,6 +279,7 @@
     LOCALCAL.bind();
     CALPREFS.bind();
     if (window.SLING_IMPORT) SLING_IMPORT.bind();
+    if (window.ICS_IMPORT) ICS_IMPORT.bind();
     MAILFILTERS.bind();
     GMAIL.bind();
     SHOPPING.bind();
