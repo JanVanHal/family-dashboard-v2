@@ -1,44 +1,87 @@
 # Family Home Dashboard
 
-A family home dashboard that runs as a static site on GitHub Pages. Each person signs in with Google in the browser. Shared data lives in the family's own Google Sheet. There is no server and no build step. Open the site at `https://<user>.github.io/<repo>/`.
+A local-first, zero-build family dashboard that runs as a static site on GitHub Pages (`https://<user>.github.io/<repo>/`) and can be installed as a PWA on phones and tablets.
 
-`js/config.js` ships with empty `CLIENT_ID` and `SHEET_ID`. Values saved in the browser are used first. Nothing secret belongs in this repo.
+Everything is stored in your browser's `localStorage` by default—no sign-in or backend is required to start. When you want multi-device sync across phones, tablets, and desktops, connect a free **Cloudflare Worker + KV** using a shared family sync code (no OAuth or Google Cloud setup needed).
+
+---
 
 ## Features
 
-- **Home.** Today and Tomorrow cards, each with a round "+" add button. The Chores, To-dos, Meals, and Board cards also have "+" buttons. A Local clock card and a second-timezone clock card. Weather. Cards can be dragged and hidden. Reset layout restores the original order and shows every card.
-- **Calendar.** Google and local events are merged. Show or hide each calendar. Open a day for its details.
-- **Family.** Members with colours and emoji.
-- **Mail.** The last 10 inbox emails, with School, Sport, and Work filters. Read-only.
-- **Lists.** Shopping list, Chores, To-dos, and Meals, each with favourites and Copy list.
-- **Board.** A family message board.
-- **Info.** A shared notes box.
-- **Settings.** Location, timezone, currency, and 4 colour themes (each with light and dark). Reset layout and Google setup.
+- **Home (Bento Grid):** Today and Tomorrow event cards with quick `+` add buttons, Chores, To-dos, Meals, Board, dual timezone clocks (local + second timezone), and Open-Meteo weather (no API key needed). Drag to reorder or hide cards, and reset layout anytime.
+- **Calendar:** Week, Month, and Day detail views with family member filtering (`All family`, `Me`, or individual members), Add/Edit event modal with **Bangkok (`BKK`) / Amsterdam (`AMS`)** timezone conversion, **Sling CSV** import, **Google Calendar / Microsoft 365 (`.ics`)** import, and an **Imported** manager to remove any imported batch cleanly.
+- **Unified Lists:** Shopping list, Chores, and To-dos with member assignment, starred **Favorites** for 1-tap re-adding, and Copy list.
+- **Budget:** Monthly expense tracker with month switcher, monthly total & paid status, member filter, and starred **Favorites** so recurring bills (rent, utilities, internet) take one tap each month.
+- **Meals, Board, Family & Info:** Weekly meal planner, family message board, member profiles (name, emoji, colour), and shared notes.
+- **Settings & Themes:** Light/dark mode, 4 Figma-inspired colour palettes (*Figma / Terracotta*, *Ocean*, *Forest*, *Lavender*), custom dashboard name, location/timezone/currency, JSON export/import backup, **Family Sync (Cloudflare)**, and a 2-step **Reset factory default** button.
 
-The theme control switches light and dark and remembers the choice on that device. Settings offers Terracotta (the default), Ocean, Forest, and Lavender. Each theme works in light and dark.
+---
 
-## Data and privacy
+## Cloudflare Sync Setup (Zero-OAuth Multi-Device Sync)
 
-Google sign-in happens in the browser. The sign-in token is kept only for the browser session. Shared data lives in the family's own Google Sheet. Nothing secret is stored in the repo. Do not commit a client secret, API key, or refresh token.
+To sync events, lists, budget, meals, notes, and settings across devices without OAuth logins, deploy the included [`cloudflare/worker.js`](cloudflare/worker.js) on Cloudflare's free tier.
 
-Gmail access is read-only: the dashboard lists mail and opens it in Gmail. It cannot send, delete, or change mail. Calendar access is read-only. The sheet is read and written for the shared lists.
+### 1. Create a KV Namespace
+1. Sign in to the [Cloudflare Dashboard](https://dash.cloudflare.com/) and open **Storage & Databases → KV**.
+2. Click **Create a namespace** and name it `family-dashboard-sync` (or any name you prefer).
 
-Weather comes from Open-Meteo and needs no key. It can show before anyone signs in.
+### 2. Create & Deploy the Worker
+1. Go to **Workers & Pages → Create → Create Worker**.
+2. Give the Worker a generic name (for example `family-sync`) and click **Deploy**.
+3. Click **Edit code**, replace the default code with the contents of [`cloudflare/worker.js`](cloudflare/worker.js), and click **Deploy**.
+   - The Worker exposes:
+     - `GET /health` → `{ ok: true }`
+     - `GET /sync` (header `X-Sync-Key`) → fetches stored family state
+     - `POST /sync` (header `X-Sync-Key`) → merges arrays (`events`, `shop`, `chores`, `todos`, `messages`, `members`, `info`, `favourites`, `budget`, `imports`), `meals`, and scalar settings by timestamp/tombstone
+     - `DELETE /sync` (header `X-Sync-Key`) → wipes cloud data for that sync key (used by **Reset factory default**)
+4. Open the Worker's **Settings → Bindings** (or **Variables and Secrets → KV Namespace Bindings**), click **Add**, and bind:
+   - **Variable name:** `SYNC_KV` (must match `env.SYNC_KV` in `cloudflare/worker.js`)
+   - **KV namespace:** select the `family-dashboard-sync` namespace you created in step 1.
+5. Save and deploy. Copy your Worker URL (for example `https://your-sync-worker.your-subdomain.workers.dev`).
 
-## Setup
+### 3. Connect Your Devices
+1. Open your dashboard and go to **Settings → Family Sync (Cloudflare)**.
+2. Click **Generate code** (or type a secret code of at least 6 characters).
+3. Paste your **Sync server URL** (`https://your-sync-worker.your-subdomain.workers.dev`).
+4. Click **Connect & Sync**. The topbar status pill will switch to **Cloud synced**.
+5. Click **Copy family sync link** and open that link on your phone or other family devices. Opening the link saves the server URL and sync code to that browser's `localStorage`, strips them from the address bar, and syncs immediately.
 
-1. Create a Google Cloud project.
-2. Enable the Google Calendar, Gmail, and Google Sheets APIs.
-3. Configure the OAuth consent screen and add each family member as a test user. While the app is in Testing, only those accounts can sign in. Use these scopes:
-   - `https://www.googleapis.com/auth/calendar.readonly`
-   - `https://www.googleapis.com/auth/gmail.readonly`
-   - `https://www.googleapis.com/auth/spreadsheets`
-4. Create an OAuth client ID of type Web application, with the site's address as an authorised JavaScript origin (for example `https://<user>.github.io`). Leave the redirect URI blank. This page uses the browser token flow. Copy the client ID. It looks like `YOUR_CLIENT_ID`.
-5. Create a Google Sheet and share it with the family members as Editor.
-6. Copy the Sheet ID (the part of the Sheet's address between `/d/` and `/edit`). It looks like `YOUR_SHEET_ID`.
-7. Open the site's Setup page (`https://<user>.github.io/<repo>/`), paste the client ID and Sheet ID, and sign in. The first sign-in creates any missing tabs. You do not need to add them yourself.
-8. Use "Copy family link" to set up the other family devices. Opening that link saves the same client ID and Sheet ID in that browser and then removes them from the address bar.
+> **Security note:** Never commit your personal Worker URL or family sync code into a public GitHub repository. Both are stored only in each device's browser `localStorage`.
 
-Google will refuse sign-in from an origin that is not on the client. Use the GitHub Pages address you authorised.
+---
 
-Settings includes Google setup. It shows whether the values are set (the client ID is shortened) and can change them, copy the family link, or clear the saved values. After a clear, the app uses `js/config.js` again, or the setup page when those are empty too.
+## Importing Calendars
+
+All calendar import tools live inside the **Calendar** view.
+
+### Sling CSV (`Calendar → Import CSV`)
+1. Export your shifts from Sling as a `.csv` file.
+2. In **Calendar**, click **Import CSV**.
+3. Fill in:
+   - **Calendar / Import name** (e.g. `Work Jan`)
+   - **Sling CSV file**
+   - **Start year**
+   - **Who** (assign shifts to a family member or `Anyone`) and **Colour**
+   - **Source timezone**: pick `AMS — Amsterdam (Europe/Amsterdam)` if your shifts are in Amsterdam time and your dashboard is in Bangkok (`BKK`)—times and midnight-crossing dates convert automatically, including CET/CEST daylight saving.
+4. Confirm the preview count and click **Import**.
+
+### Google Calendar & Microsoft 365 (`.ics`) (`Calendar → Import .ics`)
+1. Export an `.ics` file from your calendar provider:
+   - **Google Calendar:** Settings → **Import & export** → **Export** (extract the `.ics` file from the `.zip`).
+   - **Microsoft 365 / Outlook:** Calendar Settings → **Shared calendars** → **Publish a calendar** → download the **ICS** link (or File → Save Calendar as `.ics`).
+2. In **Calendar**, click **Import .ics**.
+3. Choose the `.ics` file, optional **Calendar label** (e.g. `Google`, `Work`), **Who**, **Colour**, and **Source timezone** (`Auto / from .ics`, `AMS`, or `BKK`).
+4. Review the `Found X events` preview and click **Import**.
+   - Supports folded lines, `VALUE=DATE` all-day events, UTC `Z` timestamps, IANA & Windows `TZID`s, common `RRULE` recurrences (`DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY`), and `UID` deduplication so re-importing does not create duplicates.
+
+### Managing or Removing Imported Calendars (`Calendar → Imported`)
+- Click **Imported** in the Calendar toolbar to view every imported CSV/ICS batch (name, type, timezone, event count).
+- Click **Remove** on any batch to soft-delete the import and all of its events across all synced devices.
+
+---
+
+## Data, Backup & Factory Reset
+
+- **Local-first:** All data lives in `localStorage` (`family-dashboard-local-db` and `family-dashboard-*` keys).
+- **JSON Backup:** Use **Settings → Local backup & data → Export JSON / Import JSON** to back up or restore manually.
+- **Reset factory default:** In **Settings → Local backup & data**, clicking **Reset factory default** asks for **two sequential confirmations** before deleting your synced Cloudflare KV record (if connected) and resetting local browser storage to clean defaults.
