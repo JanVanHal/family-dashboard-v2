@@ -498,18 +498,20 @@ input[type="color"] { width: 56px; height: 40px; border: 1px solid var(--line); 
 
 /* Home card editor, pastel card colours, inline board edit & extra zones */
 .home-section > .section-head { cursor: pointer; }
-.home-section[data-card-color="sand"] { background: #f6efe6; }
-.home-section[data-card-color="blush"] { background: #faece8; }
-.home-section[data-card-color="sage"] { background: #eaf2ec; }
-.home-section[data-card-color="sky"] { background: #e9f1f8; }
-.home-section[data-card-color="lavender"] { background: #f0ecf8; }
-.home-section[data-card-color="butter"] { background: #faf3dc; }
-:root[data-theme="dark"] .home-section[data-card-color="sand"] { background: #2b241d; }
-:root[data-theme="dark"] .home-section[data-card-color="blush"] { background: #30201d; }
-:root[data-theme="dark"] .home-section[data-card-color="sage"] { background: #1d2a21; }
-:root[data-theme="dark"] .home-section[data-card-color="sky"] { background: #1d2630; }
-:root[data-theme="dark"] .home-section[data-card-color="lavender"] { background: #262130; }
-:root[data-theme="dark"] .home-section[data-card-color="butter"] { background: #2d281a; }
+#home-sections .home-section[data-card-color="default"] { background: var(--card); }
+#home-sections .home-section[data-card-color="sand"] { background: #f6efe6; }
+#home-sections .home-section[data-card-color="blush"] { background: #faece8; }
+#home-sections .home-section[data-card-color="sage"] { background: #eaf2ec; }
+#home-sections .home-section[data-card-color="sky"] { background: #e9f1f8; }
+#home-sections .home-section[data-card-color="lavender"] { background: #f0ecf8; }
+#home-sections .home-section[data-card-color="butter"] { background: #faf3dc; }
+html[data-theme="dark"] #home-sections .home-section[data-card-color="default"] { background: var(--card); }
+html[data-theme="dark"] #home-sections .home-section[data-card-color="sand"] { background: #2b241d; }
+html[data-theme="dark"] #home-sections .home-section[data-card-color="blush"] { background: #30201d; }
+html[data-theme="dark"] #home-sections .home-section[data-card-color="sage"] { background: #1d2a21; }
+html[data-theme="dark"] #home-sections .home-section[data-card-color="sky"] { background: #1d2630; }
+html[data-theme="dark"] #home-sections .home-section[data-card-color="lavender"] { background: #262130; }
+html[data-theme="dark"] #home-sections .home-section[data-card-color="butter"] { background: #2d281a; }
 
 .card-color-choices {
   display: flex;
@@ -527,7 +529,7 @@ input[type="color"] { width: 56px; height: 40px; border: 1px solid var(--line); 
 }
 .card-color-btn.is-active {
   border-color: var(--ink);
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--ink);
 }
 .card-width-choices {
   display: flex;

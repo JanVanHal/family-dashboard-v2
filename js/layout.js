@@ -75,8 +75,8 @@ const LAYOUT = (function () {
       const color = section.getAttribute("data-card-color") || "";
       const span = getSectionSpan(section);
       const defaultSpan = id === "events" ? 2 : 1;
-      if ((color && color !== "default") || span !== defaultSpan) {
-        styles[id] = { color: color || "default", span: span };
+      if (color || span !== defaultSpan) {
+        styles[id] = { color: color, span: span };
       }
     });
     return { order: order, collapsed: collapsed, styles: styles };
@@ -92,9 +92,9 @@ const LAYOUT = (function () {
     if (!section) return;
     const id = section.getAttribute("data-section");
     const defaultSpan = id === "events" ? 2 : 1;
-    const color = style && style.color ? style.color : "default";
+    const color = style && style.color ? style.color : "";
     const span = style && [1, 2, 3].indexOf(Number(style.span)) !== -1 ? Number(style.span) : defaultSpan;
-    if (color && color !== "default") section.setAttribute("data-card-color", color);
+    if (color) section.setAttribute("data-card-color", color);
     else section.removeAttribute("data-card-color");
     section.classList.remove("bento-wide", "bento-span-1", "bento-span-2", "bento-span-3");
     section.classList.add("bento-span-" + span);
