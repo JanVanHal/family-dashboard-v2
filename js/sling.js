@@ -136,19 +136,85 @@ const SLING_IMPORT = (function () {
     return { shifts: shifts, daysCount: daysSeen.size };
   }
 
-  function buildDrafts(parsed, importName, memberId, colour) {
+  function targetZone() {
+    if (typeof TIME !== "undefined" && TIME.zone) return TIME.zone();
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Bangkok";
+  }
+
+  function zoneParts(dateObj, timeZone) {
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    });
+    const bag = { year: "1970", month: "01", day: "01", hour: "00", minute: "00", second: "00" };
+    fmt.formatToParts(dateObj).forEach(function (p) {
+      if (p.type !== "literal") bag[p.type] = p.value;
+    });
+    let hour = Number(bag.hour);
+    let year = Number(bag.year);
+    let month = Number(bag.month);
+    let day = Number(bag.day);
+    if (hour === 24) {
+      hour = 0;
+      const rolled = new Date(Date.UTC(year, month - 1, day));
+      rolled.setUTCDate(rolled.getUTCDate() + 1);
+      year = rolled.getUTCFullYear();
+      month = rolled.getUTCMonth() + 1;
+      day = rolled.getUTCDate();
+    }
+    return { year: year, month: month, day: day, hour: hour, minute: Number(bag.minute), second: Number(bag.second) };
+  }
+
+  function convertWallTime(isoDate, hhmm, sourceZone) {
+    if (!sourceZone || sourceZone === "local") return { date: isoDate, time: hhmm };
+    const tgt = targetZone();
+    if (sourceZone === tgt) return { date: isoDate, time: hhmm };
+    const dBits = isoDate.split("-").map(Number);
+    const tBits = hhmm.split(":").map(Number);
+    let guess = Date.UTC(dBits[0], dBits[1] - 1, dBits[2], tBits[0], tBits[1], 0);
+    for (let i = 0; i < 2; i += 1) {
+      const p = zoneParts(new Date(guess), sourceZone);
+      const shown = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+      const wanted = Date.UTC(dBits[0], dBits[1] - 1, dBits[2], tBits[0], tBits[1], 0);
+      const diff = wanted - shown;
+      if (diff === 0) break;
+      guess += diff;
+    }
+    const out = zoneParts(new Date(guess), tgt);
+    return {
+      date: out.year + "-" + pad2(out.month) + "-" + pad2(out.day),
+      time: pad2(out.hour) + ":" + pad2(out.minute)
+    };
+  }
+
+  function buildDrafts(parsed, importName, memberId, colour, sourceZone, importId) {
     const label = String(importName || "").trim() || "Work";
     return parsed.shifts.map(function (shift) {
-      const timeRange = shift.start + "–" + shift.end;
+      const convStart = convertWallTime(shift.date, shift.start, sourceZone);
+      let endDate = shift.date;
+      if (shift.end < shift.start) {
+        const d = new Date(shift.date + "T00:00:00Z");
+        d.setUTCDate(d.getUTCDate() + 1);
+        endDate = d.toISOString().slice(0, 10);
+      }
+      const convEnd = convertWallTime(endDate, shift.end, sourceZone);
+      const timeRange = convStart.time + "–" + convEnd.time;
       const parts = [label + " (" + timeRange + ")"];
       if (shift.role) parts.push(shift.role);
       const title = parts.join(" · ").slice(0, 120);
       return {
         title: title,
-        date: shift.date,
-        time: shift.start,
+        date: convStart.date,
+        time: convStart.time,
         memberId: memberId,
-        colour: colour
+        colour: colour,
+        importId: importId || ""
       };
     });
   }
@@ -173,11 +239,14 @@ const SLING_IMPORT = (function () {
     const nameInput = document.getElementById("sling-name");
     const whoSelect = document.getElementById("sling-who");
     const colourInput = document.getElementById("sling-colour");
+    const tzSelect = document.getElementById("sling-tz");
     const drafts = buildDrafts(
       parsedResult,
       nameInput ? nameInput.value : "Work Jan",
       whoSelect ? whoSelect.value : "",
-      colourInput ? colourInput.value : "#3b82f6"
+      colourInput ? colourInput.value : "#3b82f6",
+      tzSelect ? tzSelect.value : "Europe/Amsterdam",
+      ""
     );
     const dupes = window.EVENTS && EVENTS.countDuplicates ? EVENTS.countDuplicates(drafts) : 0;
     const fresh = drafts.length - dupes;
@@ -271,14 +340,30 @@ const SLING_IMPORT = (function () {
     const nameInput = document.getElementById("sling-name");
     const whoSelect = document.getElementById("sling-who");
     const colourInput = document.getElementById("sling-colour");
+    const tzSelect = document.getElementById("sling-tz");
     const memberId = whoSelect ? whoSelect.value : "";
+    const importName = (nameInput ? nameInput.value : "Work Jan").trim() || "Work Jan";
+    const sourceTz = tzSelect ? tzSelect.value : "Europe/Amsterdam";
+    const importId = SHEETS.newId();
     const drafts = buildDrafts(
       parsedResult,
-      nameInput ? nameInput.value : "Work Jan",
+      importName,
       memberId,
-      colourInput ? colourInput.value : "#3b82f6"
+      colourInput ? colourInput.value : "#3b82f6",
+      sourceTz,
+      importId
     );
     const res = await EVENTS.bulkImport(drafts);
+    if (res.added > 0 && window.IMPORTS && IMPORTS.record) {
+      await IMPORTS.record({
+        id: importId,
+        name: importName,
+        source: "csv",
+        timezone: sourceTz,
+        who: memberId,
+        count: res.added
+      });
+    }
     const dialog = document.getElementById("sling-dialog");
     if (dialog && dialog.open) dialog.close();
     if (typeof UI !== "undefined") {
@@ -299,6 +384,7 @@ const SLING_IMPORT = (function () {
     const nameInput = document.getElementById("sling-name");
     const whoSelect = document.getElementById("sling-who");
     const colourInput = document.getElementById("sling-colour");
+    const tzSelect = document.getElementById("sling-tz");
 
     if (openBtn) openBtn.addEventListener("click", open);
     if (cancelBtn) {
@@ -320,6 +406,7 @@ const SLING_IMPORT = (function () {
       });
     }
     if (nameInput) nameInput.addEventListener("input", updatePreview);
+    if (tzSelect) tzSelect.addEventListener("change", updatePreview);
     if (whoSelect) {
       whoSelect.addEventListener("change", function () {
         const list = typeof MEMBERS !== "undefined" ? MEMBERS.list() : [];

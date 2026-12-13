@@ -11,8 +11,10 @@ const SHEETS = (function () {
     messages: ["id", "author", "body", "at"],
     meals: ["id", "day", "slot", "text"],
     info: ["id", "label", "value"],
-    events: ["id", "title", "date", "time", "memberId", "colour", "uid"],
-    favourites: ["id", "list", "text"]
+    events: ["id", "title", "date", "time", "memberId", "colour", "uid", "importId"],
+    favourites: ["id", "list", "text"],
+    imports: ["id", "name", "source", "timezone", "who", "count", "createdAt"],
+    budget: ["id", "month", "title", "amount", "memberId", "category", "paid"]
   };
   let suppressSyncNotify = false;
 
@@ -86,6 +88,8 @@ const SHEETS = (function () {
         ["f_3", "meals", "Pasta pesto"],
         ["f_4", "chores", "Take out recycling"]
       ],
+      imports: [],
+      budget: [],
       _meta: {},
       _tombstones: {}
     };
@@ -341,6 +345,8 @@ const SHEETS = (function () {
       info: mapTab("info"),
       events: mapTab("events"),
       favourites: mapTab("favourites"),
+      imports: mapTab("imports"),
+      budget: mapTab("budget"),
       meals: mealsObj
     };
   }
@@ -384,6 +390,8 @@ const SHEETS = (function () {
       applyTab("info", "info");
       applyTab("events", "events");
       applyTab("favourites", "favourites");
+      applyTab("imports", "imports");
+      applyTab("budget", "budget");
 
       if (serverData.meals && typeof serverData.meals === "object" && !Array.isArray(serverData.meals)) {
         const activeMeals = [];

@@ -2,7 +2,7 @@
 (function () {
   const VIEWS = [
     "view-home", "view-calendar", "view-lists", "view-members",
-    "view-messages", "view-meals", "view-info", "view-settings"
+    "view-messages", "view-meals", "view-budget", "view-info", "view-settings"
   ];
   let view = "home";
   let activeListTab = "shopping";
@@ -167,7 +167,9 @@
       [MESSAGES, "messages"],
       [MEALS, "meals"],
       [INFO, "info"],
-      [EVENTS, "events"]
+      [EVENTS, "events"],
+      [IMPORTS, "imports"],
+      [BUDGET, "budget"]
     ];
   }
 
@@ -281,6 +283,7 @@
     CALPREFS.bind();
     if (window.SLING_IMPORT) SLING_IMPORT.bind();
     if (window.ICS_IMPORT) ICS_IMPORT.bind();
+    if (window.IMPORTS) IMPORTS.bind();
     MAILFILTERS.bind();
     GMAIL.bind();
     SHOPPING.bind();
@@ -289,6 +292,7 @@
     MESSAGES.bind();
     MEALS.bind();
     INFO.bind();
+    if (window.BUDGET) BUDGET.bind();
     HOME.bind();
     LAYOUT.bind();
     SETTINGS.bind();
@@ -341,6 +345,7 @@
           lists: activeListTab === "chores" ? CHORES : activeListTab === "todos" ? TODOS : SHOPPING,
           messages: MESSAGES,
           meals: MEALS,
+          budget: window.BUDGET ? BUDGET : null,
           info: INFO
         };
         if (changed && openers[view]) {

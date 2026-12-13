@@ -137,7 +137,7 @@ const ICS_IMPORT = (function () {
     return new Date(guess);
   }
 
-  function parseDateTime(rawValue, params) {
+  function parseDateTime(rawValue, params, fallbackZone) {
     const val = String(rawValue || "").trim();
     const dateOnly = val.match(/^(\d{4})(\d{2})(\d{2})$/);
     if (dateOnly || (params && params.VALUE === "DATE" && val.length >= 8)) {
@@ -165,7 +165,8 @@ const ICS_IMPORT = (function () {
       return { date: formatted.date, time: formatted.time, allDay: false };
     }
 
-    const sourceZone = resolveZone(params && params.TZID);
+    const rawTz = (params && params.TZID) || (fallbackZone && fallbackZone !== "auto" ? fallbackZone : "");
+    const sourceZone = resolveZone(rawTz);
     if (sourceZone) {
       const utcDate = zonedWallToUtc(y, mo, d, hh, mm, ss, sourceZone);
       const formatted = formatInTargetZone(utcDate);
@@ -270,7 +271,7 @@ const ICS_IMPORT = (function () {
     return results.length ? results : [startIso];
   }
 
-  function parseIcs(text) {
+  function parseIcs(text, fallbackZone) {
     const lines = unfoldLines(text);
     const events = [];
     let current = null;
@@ -316,10 +317,10 @@ const ICS_IMPORT = (function () {
       else if (prop.name === "LOCATION") current.location = unescapeText(prop.value);
       else if (prop.name === "DESCRIPTION") current.description = unescapeText(prop.value);
       else if (prop.name === "RRULE") current.rrule = prop.value.trim();
-      else if (prop.name === "DTSTART") current.dtstart = parseDateTime(prop.value, prop.params);
+      else if (prop.name === "DTSTART") current.dtstart = parseDateTime(prop.value, prop.params, fallbackZone);
       else if (prop.name === "EXDATE") {
         prop.value.split(",").forEach(function (v) {
-          const ex = parseDateTime(v.trim(), prop.params);
+          const ex = parseDateTime(v.trim(), prop.params, fallbackZone);
           if (ex) current.exdates.push(ex.date);
         });
       }
@@ -328,7 +329,7 @@ const ICS_IMPORT = (function () {
     return events;
   }
 
-  function buildDrafts(events, label, memberId, colour) {
+  function buildDrafts(events, label, memberId, colour, importId) {
     const prefix = String(label || "").trim();
     return (events || []).map(function (ev) {
       const rawTitle = prefix ? prefix + " · " + ev.summary : ev.summary;
@@ -338,7 +339,8 @@ const ICS_IMPORT = (function () {
         time: ev.time || "",
         memberId: memberId,
         colour: colour,
-        uid: ev.uid || ""
+        uid: ev.uid || "",
+        importId: importId || ""
       };
     });
   }
@@ -432,7 +434,9 @@ const ICS_IMPORT = (function () {
     reader.onload = function () {
       try {
         setError("");
-        parsedEvents = parseIcs(String(reader.result || ""));
+        const tzSelect = document.getElementById("ics-tz");
+        const fallbackZone = tzSelect ? tzSelect.value : "auto";
+        parsedEvents = parseIcs(String(reader.result || ""), fallbackZone);
         if (!parsedEvents.length) {
           setError("No events found in this .ics file.");
         }
@@ -455,13 +459,29 @@ const ICS_IMPORT = (function () {
     const labelInput = document.getElementById("ics-label");
     const whoSelect = document.getElementById("ics-who");
     const colourInput = document.getElementById("ics-colour");
+    const tzSelect = document.getElementById("ics-tz");
+    const fileInput = document.getElementById("ics-file");
+    const memberId = whoSelect ? whoSelect.value : "";
+    const importId = SHEETS.newId();
+    const labelText = (labelInput ? labelInput.value.trim() : "") || (fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0].name.replace(/\.ics$/i, "") : "ICS Calendar");
     const drafts = buildDrafts(
       parsedEvents,
       labelInput ? labelInput.value : "",
-      whoSelect ? whoSelect.value : "",
-      colourInput ? colourInput.value : "#3b82f6"
+      memberId,
+      colourInput ? colourInput.value : "#3b82f6",
+      importId
     );
     const res = await EVENTS.bulkImport(drafts);
+    if (res.added > 0 && window.IMPORTS && IMPORTS.record) {
+      await IMPORTS.record({
+        id: importId,
+        name: labelText,
+        source: "ics",
+        timezone: tzSelect ? tzSelect.value : "auto",
+        who: memberId,
+        count: res.added
+      });
+    }
     const dialog = document.getElementById("ics-dialog");
     if (dialog && dialog.open) dialog.close();
     if (typeof UI !== "undefined") {
@@ -481,6 +501,7 @@ const ICS_IMPORT = (function () {
     const labelInput = document.getElementById("ics-label");
     const whoSelect = document.getElementById("ics-who");
     const colourInput = document.getElementById("ics-colour");
+    const tzSelect = document.getElementById("ics-tz");
 
     if (openBtn) openBtn.addEventListener("click", open);
     if (cancelBtn) {
@@ -495,6 +516,13 @@ const ICS_IMPORT = (function () {
       });
     }
     if (labelInput) labelInput.addEventListener("input", updatePreview);
+    if (tzSelect) {
+      tzSelect.addEventListener("change", function () {
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+          readAndParse(fileInput.files[0]);
+        }
+      });
+    }
     if (whoSelect) {
       whoSelect.addEventListener("change", function () {
         const list = typeof MEMBERS !== "undefined" ? MEMBERS.list() : [];

@@ -31,7 +31,7 @@ const EVENTS = (function () {
   }
 
   function values(item) {
-    return [item.id, item.title, item.date, item.time, item.memberId, item.colour, item.uid || ""];
+    return [item.id, item.title, item.date, item.time, item.memberId, item.colour, item.uid || "", item.importId || ""];
   }
 
   function hm(value) {
@@ -49,6 +49,7 @@ const EVENTS = (function () {
       memberId: String(row.memberId || "").trim(),
       colour: safeColour(row.colour),
       uid: String(row.uid || "").trim(),
+      importId: String(row.importId || "").trim(),
       _row: row._row
     };
   }
@@ -97,6 +98,7 @@ const EVENTS = (function () {
       memberId: item.memberId,
       colour: item.colour,
       uid: item.uid || "",
+      importId: item.importId || "",
       _row: item._row
     };
   }
@@ -114,6 +116,7 @@ const EVENTS = (function () {
       memberId: draft.memberId,
       colour: safeColour(draft.colour),
       uid: String(draft.uid || "").trim(),
+      importId: String(draft.importId || "").trim(),
       _row: rowNumber || 0
     };
     const index = items.findIndex(function (entry) { return entry.id === item.id; });
@@ -138,6 +141,7 @@ const EVENTS = (function () {
           memberId: String(row.memberId || ""),
           colour: safeColour(row.colour),
           uid: String(row.uid || ""),
+          importId: String(row.importId || ""),
           _row: Number(row._row) || 0
         });
       });
@@ -401,6 +405,7 @@ const EVENTS = (function () {
         memberId: d.memberId,
         colour: safeColour(d.colour),
         uid: String(d.uid || "").trim(),
+        importId: String(d.importId || "").trim(),
         _row: 0
       };
       const row = await SHEETS.append(TAB, values(item));
@@ -415,6 +420,21 @@ const EVENTS = (function () {
     return { added: added, skipped: skipped };
   }
 
+  async function removeByImportId(importId) {
+    if (!importId) return 0;
+    const targetRows = items
+      .filter(function (item) { return item.importId === importId && item._row > 1; })
+      .map(function (item) { return item._row; })
+      .sort(function (a, b) { return b - a; });
+    for (let i = 0; i < targetRows.length; i += 1) {
+      await SHEETS.removeRow(TAB, targetRows[i]);
+    }
+    const before = items.length;
+    items = items.filter(function (item) { return item.importId !== importId; });
+    await load();
+    return before - items.length;
+  }
+
   return {
     bind: bind,
     load: load,
@@ -422,6 +442,7 @@ const EVENTS = (function () {
     add: add,
     openAdd: add,
     bulkImport: bulkImport,
+    removeByImportId: removeByImportId,
     countDuplicates: countDuplicates,
     inRange: inRange,
     onDay: onDay,

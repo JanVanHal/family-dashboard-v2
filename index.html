@@ -75,6 +75,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span class="sidebar-label">Family</span>
         </button>
+        <button type="button" class="sidebar-btn nav-btn" data-view="budget">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>
+          <span class="sidebar-label">Budget</span>
+        </button>
         <button type="button" class="sidebar-btn nav-btn" data-view="info">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
           <span class="sidebar-label">Info</span>
@@ -254,16 +258,16 @@
 
             <article class="card home-section" data-section="chores">
               <header class="section-head">
-                <button type="button" class="drag-handle" aria-label="Drag Open chores">
+                <button type="button" class="drag-handle" aria-label="Drag Chores">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
                 </button>
-                <h2>Open chores <span id="badge-chores" class="count-badge" hidden>0</span></h2>
+                <h2>Chores <span id="badge-chores" class="count-badge" hidden>0</span></h2>
                 <div class="section-actions">
                   <button type="button" class="view-all-link" data-jump="chores">View all →</button>
                   <button type="button" id="home-add-chore" class="icon-add" aria-label="Add chore">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                   </button>
-                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Open chores" title="Hide">
+                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Chores" title="Hide">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
                   </button>
                 </div>
@@ -275,16 +279,16 @@
 
             <article class="card home-section" data-section="todos">
               <header class="section-head">
-                <button type="button" class="drag-handle" aria-label="Drag Open to-dos">
+                <button type="button" class="drag-handle" aria-label="Drag To-dos">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
                 </button>
-                <h2>Open to-dos <span id="badge-todos" class="count-badge" hidden>0</span></h2>
+                <h2>To-dos <span id="badge-todos" class="count-badge" hidden>0</span></h2>
                 <div class="section-actions">
                   <button type="button" class="view-all-link" data-jump="todos">View all →</button>
                   <button type="button" id="home-add-todo" class="icon-add" aria-label="Add to-do">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                   </button>
-                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Open to-dos" title="Hide">
+                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide To-dos" title="Hide">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
                   </button>
                 </div>
@@ -351,6 +355,7 @@
             </div>
             <h2 id="cal-title" class="toolbar-title"></h2>
             <div class="toolbar-nav">
+              <button type="button" id="cal-imports-btn" class="btn">Imported</button>
               <button type="button" id="cal-import-ics" class="btn">Import .ics</button>
               <button type="button" id="cal-import-csv" class="btn">Import CSV</button>
               <button type="button" id="cal-add" class="btn primary">Add event</button>
@@ -478,6 +483,37 @@
           <div id="meal-favs" class="chips" role="group" aria-label="Meal favourites"></div>
           <div id="meal-grid" class="meal-grid"></div>
           <p id="meal-status" class="muted"></p>
+        </section>
+
+        <section id="view-budget" class="view" hidden>
+          <div class="toolbar">
+            <div class="toolbar-nav">
+              <button type="button" id="budget-prev" class="btn sm" aria-label="Previous month">Previous</button>
+              <button type="button" id="budget-today" class="btn sm">This month</button>
+              <button type="button" id="budget-next" class="btn sm" aria-label="Next month">Next</button>
+            </div>
+            <h2 id="budget-month-title" class="toolbar-title"></h2>
+          </div>
+          <article class="card" id="budget-summary-card">
+            <div class="section-head">
+              <div>
+                <p class="muted" style="margin:0;">Monthly total</p>
+                <h3 id="budget-total" style="margin:4px 0 0;font-size:1.5rem;">0</h3>
+              </div>
+              <p id="budget-counts" class="muted" style="margin:0;"></p>
+            </div>
+          </article>
+          <form id="budget-form" class="composer">
+            <input id="budget-title" type="text" maxlength="100" placeholder="Expense (e.g. Rent, Electricity)" autocomplete="off" required>
+            <input id="budget-amount" type="number" step="0.01" min="0" placeholder="Amount" required>
+            <select id="budget-who" aria-label="Who"></select>
+            <input id="budget-category" type="text" maxlength="40" placeholder="Category (optional)" autocomplete="off">
+            <button type="submit" class="btn primary">Add</button>
+          </form>
+          <p class="fav-label">Favourites <span class="muted">(tap to add to this month)</span></p>
+          <div id="budget-favs" class="chips" role="group" aria-label="Budget favourites"></div>
+          <ul id="budget-list" class="list"></ul>
+          <p id="budget-status" class="muted"></p>
         </section>
 
         <section id="view-info" class="view" hidden>
@@ -654,6 +690,7 @@
           </button>
         </div>
         <div class="more-grid">
+          <button type="button" class="more-tile nav-btn" data-view="budget">Budget</button>
           <button type="button" class="more-tile nav-btn" data-view="meals">Meals</button>
           <button type="button" class="more-tile nav-btn" data-view="members">Family</button>
           <button type="button" class="more-tile nav-btn" data-view="info">Info</button>
@@ -780,6 +817,13 @@
             <input id="sling-colour" type="color" value="#3b82f6">
           </label>
         </div>
+        <label>Source timezone
+          <select id="sling-tz">
+            <option value="Europe/Amsterdam">AMS — Amsterdam (Europe/Amsterdam)</option>
+            <option value="Asia/Bangkok">BKK — Bangkok (Asia/Bangkok)</option>
+            <option value="local">Dashboard local</option>
+          </select>
+        </label>
         <p id="sling-preview" class="muted" hidden></p>
         <p id="sling-error" class="error" hidden></p>
         <div class="dialog-actions">
@@ -809,6 +853,13 @@
             <input id="ics-colour" type="color" value="#3b82f6">
           </label>
         </div>
+        <label>Source timezone (for floating / unqualified times)
+          <select id="ics-tz">
+            <option value="auto">Auto (from .ics)</option>
+            <option value="Europe/Amsterdam">AMS — Amsterdam (Europe/Amsterdam)</option>
+            <option value="Asia/Bangkok">BKK — Bangkok (Asia/Bangkok)</option>
+          </select>
+        </label>
         <p id="ics-preview" class="muted" hidden></p>
         <p id="ics-error" class="error" hidden></p>
         <div class="dialog-actions">
@@ -816,6 +867,20 @@
           <button type="submit" id="ics-submit" class="btn primary" disabled>Import</button>
         </div>
       </form>
+    </dialog>
+
+    <dialog id="imports-dialog">
+      <div class="sheet-body">
+        <div class="dialog-head">
+          <h2>Imported calendars</h2>
+          <button type="button" id="imports-close" class="icon-btn" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <p class="muted">Remove any imported calendar to delete all of its events across synced devices.</p>
+        <ul id="imports-list" class="list"></ul>
+        <p id="imports-empty" class="muted" hidden>No imported calendars yet.</p>
+      </div>
     </dialog>
 
     <dialog id="member-dialog">
@@ -865,6 +930,7 @@
   <script src="js/events.js"></script>
   <script src="js/sling.js"></script>
   <script src="js/ics.js"></script>
+  <script src="js/imports.js"></script>
   <script src="js/localcal.js"></script>
   <script src="js/calprefs.js"></script>
   <script src="js/mailfilters.js"></script>
@@ -879,6 +945,7 @@
   <script src="js/messages.js"></script>
   <script src="js/meals.js"></script>
   <script src="js/info.js"></script>
+  <script src="js/budget.js"></script>
   <script src="js/home.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/theme.js"></script>
