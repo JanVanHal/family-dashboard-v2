@@ -73,6 +73,15 @@ const MESSAGES = (function () {
     body.append(title, meta);
     li.append(body);
     if (withRemove) {
+      const actions = document.createElement("div");
+      actions.className = "row-actions";
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", function () {
+        openInlineEdit(li, item);
+      });
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "btn danger";
@@ -80,9 +89,41 @@ const MESSAGES = (function () {
       remove.addEventListener("click", function () {
         enqueue(function () { return removeMessage(item.id); }).catch(fail);
       });
-      li.append(remove);
+      actions.append(editBtn, remove);
+      li.append(actions);
     }
     return li;
+  }
+
+  function openInlineEdit(li, item) {
+    const form = document.createElement("form");
+    form.className = "inline-edit-form grow";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 280;
+    input.required = true;
+    input.value = item.body;
+    const saveBtn = document.createElement("button");
+    saveBtn.type = "submit";
+    saveBtn.className = "btn primary";
+    saveBtn.textContent = "Save";
+    const cancelBtn = document.createElement("button");
+    cancelBtn.type = "button";
+    cancelBtn.className = "btn ghost";
+    cancelBtn.textContent = "Cancel";
+    cancelBtn.addEventListener("click", function () { render(); });
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const clean = input.value.trim().slice(0, 280);
+      if (!clean) {
+        setStatus("Message cannot be empty.", true);
+        return;
+      }
+      enqueue(function () { return editMessage(item.id, clean); }).catch(fail);
+    });
+    form.append(input, saveBtn, cancelBtn);
+    li.replaceChildren(form);
+    input.focus();
   }
 
   function paintHome() {
@@ -207,6 +248,33 @@ const MESSAGES = (function () {
     } catch (err) {
       edits -= 1;
       items = items.filter(function (row) { return row.id !== draft.id; });
+      remember();
+      render();
+      throw err;
+    }
+  }
+
+  async function editMessage(id, newBody) {
+    const item = items.find(function (row) { return row.id === id; });
+    if (!item) return;
+    if (newBody === item.body) {
+      render();
+      return;
+    }
+    if (!(item._row > 1)) {
+      setStatus("This note is still saving. Try again in a moment.", true);
+      return;
+    }
+    const prevBody = item.body;
+    edits += 1;
+    item.body = newBody;
+    remember();
+    render();
+    try {
+      await SHEETS.writeRow("messages", item._row, [item.id, item.author, item.body, item.at]);
+    } catch (err) {
+      edits -= 1;
+      item.body = prevBody;
       remember();
       render();
       throw err;

@@ -94,14 +94,28 @@ const HOME = (function () {
     if (zone) zone.textContent = TIME.zoneLabel();
     document.getElementById("clock-time").textContent = faces.local.time;
     document.getElementById("clock-date").textContent = faces.local.date;
+    const secCard = document.getElementById("clock-amsterdam-card");
     const amTime = document.getElementById("clock-amsterdam");
     const amDate = document.getElementById("clock-amsterdam-date");
-    if (amTime) amTime.textContent = faces.amsterdam.time;
-    if (amDate) amDate.textContent = faces.amsterdam.date;
+    if (secCard) {
+      if (faces.secondaryZone && faces.secondary) {
+        secCard.hidden = false;
+        const h2 = secCard.querySelector("h2");
+        const kicker = secCard.querySelector(".kicker");
+        const city = (faces.secondaryZone.split("/").pop() || faces.secondaryZone).replace(/_/g, " ");
+        if (h2) h2.textContent = city;
+        if (kicker) kicker.textContent = faces.secondaryZone;
+        if (amTime) amTime.textContent = faces.secondary.time;
+        if (amDate) amDate.textContent = faces.secondary.date;
+      } else {
+        secCard.hidden = true;
+      }
+    }
     return faces.local.iso;
   }
 
   function paintSummaries() {
+    SHOPPING.paintHome();
     CHORES.paintHome();
     TODOS.paintHome();
     MEALS.paintHome();
@@ -141,6 +155,10 @@ const HOME = (function () {
   }
 
   function bind() {
+    onAdd("home-add-shop", function () {
+      openView("shopping");
+      focusField("shop-text");
+    });
     onAdd("home-add-chore", function () {
       openView("chores");
       focusField("chore-text");

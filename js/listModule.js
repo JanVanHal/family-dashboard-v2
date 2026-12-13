@@ -134,7 +134,7 @@ const LIST_MODULE = (function () {
         list.append(item);
         return;
       }
-      const hasCheckboxes = TAB === "chores" || TAB === "todos";
+      const hasCheckboxes = TAB === "chores" || TAB === "todos" || TAB === "shopping";
       const visible = hasCheckboxes ? allSorted : open;
       if (!visible.length) {
         const item = document.createElement("li");

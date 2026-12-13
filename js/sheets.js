@@ -252,13 +252,19 @@ const SHEETS = (function () {
 
   function exportData() {
     let dashboardName = "";
+    let place = null;
+    let layout = null;
     try {
       dashboardName = localStorage.getItem("family-dashboard-name") || "";
+      place = JSON.parse(localStorage.getItem("family-dashboard-place") || "null");
+      layout = JSON.parse(localStorage.getItem("family-dashboard-home-layout") || "null");
     } catch (err) { /* ignore */ }
     return JSON.stringify({
       version: 2,
       exportedAt: new Date().toISOString(),
       dashboardName: dashboardName,
+      place: place,
+      layout: layout,
       data: loadDb()
     }, null, 2);
   }
@@ -278,6 +284,12 @@ const SHEETS = (function () {
         if (clean) localStorage.setItem("family-dashboard-name", clean);
         else localStorage.removeItem("family-dashboard-name");
       } catch (err) { /* ignore */ }
+    }
+    if (parsed && parsed.place && typeof parsed.place === "object") {
+      try { localStorage.setItem("family-dashboard-place", JSON.stringify(parsed.place)); } catch (err) { /* ignore */ }
+    }
+    if (parsed && parsed.layout && typeof parsed.layout === "object") {
+      try { localStorage.setItem("family-dashboard-home-layout", JSON.stringify(parsed.layout)); } catch (err) { /* ignore */ }
     }
     return next;
   }

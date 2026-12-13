@@ -1,10 +1,20 @@
 /* Home section order and collapsed state, saved on this browser only. */
 const LAYOUT = (function () {
   const KEY = "family-dashboard-home-layout";
-  const ORDER = ["clock-local", "clock-amsterdam", "events", "tomorrow", "weather", "chores", "todos", "meals", "messages", "mail"];
+  const ORDER = ["clock-local", "clock-amsterdam", "events", "tomorrow", "weather", "shopping", "chores", "todos", "meals", "messages", "mail"];
   const CLOCKS = ["clock-local", "clock-amsterdam"];
+  const CARD_COLORS = [
+    { id: "default", label: "Default", hex: "#ffffff" },
+    { id: "sand", label: "Sand", hex: "#f6efe6" },
+    { id: "blush", label: "Blush", hex: "#faece8" },
+    { id: "sage", label: "Sage", hex: "#eaf2ec" },
+    { id: "sky", label: "Sky", hex: "#e9f1f8" },
+    { id: "lavender", label: "Lavender", hex: "#f0ecf8" },
+    { id: "butter", label: "Butter", hex: "#faf3dc" }
+  ];
 
   let drag = null;
+  let editingSection = null;
 
   function read() {
     try {
@@ -56,13 +66,38 @@ const LAYOUT = (function () {
   function snapshot() {
     const order = [];
     const collapsed = {};
+    const styles = {};
     sections().forEach(function (section) {
       const id = section.getAttribute("data-section");
       if (!id) return;
       order.push(id);
       if (section.classList.contains("is-collapsed")) collapsed[id] = true;
+      const color = section.getAttribute("data-card-color") || "";
+      const span = getSectionSpan(section);
+      const defaultSpan = id === "events" ? 2 : 1;
+      if ((color && color !== "default") || span !== defaultSpan) {
+        styles[id] = { color: color || "default", span: span };
+      }
     });
-    return { order: order, collapsed: collapsed };
+    return { order: order, collapsed: collapsed, styles: styles };
+  }
+
+  function getSectionSpan(section) {
+    if (section.classList.contains("bento-span-3")) return 3;
+    if (section.classList.contains("bento-span-2") || section.classList.contains("bento-wide")) return 2;
+    return 1;
+  }
+
+  function applyCardStyle(section, style) {
+    if (!section) return;
+    const id = section.getAttribute("data-section");
+    const defaultSpan = id === "events" ? 2 : 1;
+    const color = style && style.color ? style.color : "default";
+    const span = style && [1, 2, 3].indexOf(Number(style.span)) !== -1 ? Number(style.span) : defaultSpan;
+    if (color && color !== "default") section.setAttribute("data-card-color", color);
+    else section.removeAttribute("data-card-color");
+    section.classList.remove("bento-wide", "bento-span-1", "bento-span-2", "bento-span-3");
+    section.classList.add("bento-span-" + span);
   }
 
   function expand(id) {
@@ -104,11 +139,13 @@ const LAYOUT = (function () {
     }
     order.forEach(function (id) { root.append(byId[id]); });
     const collapsed = saved && saved.collapsed && typeof saved.collapsed === "object" ? saved.collapsed : {};
+    const styles = saved && saved.styles && typeof saved.styles === "object" ? saved.styles : {};
     const oldClockHidden = !!collapsed.clock;
     order.forEach(function (id) {
       let hidden = !!collapsed[id];
       if ((id === "clock-local" || id === "clock-amsterdam") && collapsed[id] === undefined && oldClockHidden) hidden = true;
       setCollapsed(byId[id], hidden);
+      applyCardStyle(byId[id], styles[id]);
     });
   }
 
@@ -240,7 +277,84 @@ const LAYOUT = (function () {
     });
     const resetButton = document.getElementById("home-reset-layout");
     if (resetButton) resetButton.addEventListener("click", reset);
+    bindCardEditor();
   }
 
-  return { bind: bind };
+  function paintEditorState() {
+    if (!editingSection) return;
+    const color = editingSection.getAttribute("data-card-color") || "default";
+    const span = getSectionSpan(editingSection);
+    document.querySelectorAll("#card-editor-colours .card-color-btn").forEach(function (btn) {
+      const active = btn.getAttribute("data-card-color-choice") === color;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    document.querySelectorAll("#card-editor-widths [data-card-span]").forEach(function (btn) {
+      const active = Number(btn.getAttribute("data-card-span")) === span;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  function openCardEditor(section) {
+    const dialog = document.getElementById("card-editor-dialog");
+    if (!dialog || !section) return;
+    editingSection = section;
+    const title = document.getElementById("card-editor-title");
+    const h2 = section.querySelector("h2");
+    if (title) title.textContent = "Edit " + (h2 ? h2.textContent.replace(/\d+$/, "").trim() : "card");
+    paintEditorState();
+    dialog.showModal();
+  }
+
+  function bindCardEditor() {
+    const colorsEl = document.getElementById("card-editor-colours");
+    if (colorsEl && !colorsEl.children.length) {
+      CARD_COLORS.forEach(function (c) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "card-color-btn";
+        btn.setAttribute("data-card-color-choice", c.id);
+        btn.setAttribute("aria-label", c.label);
+        btn.title = c.label;
+        btn.style.background = c.hex;
+        btn.addEventListener("click", function () {
+          if (!editingSection) return;
+          applyCardStyle(editingSection, { color: c.id, span: getSectionSpan(editingSection) });
+          paintEditorState();
+          save();
+        });
+        colorsEl.append(btn);
+      });
+    }
+    document.querySelectorAll("#card-editor-widths [data-card-span]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (!editingSection) return;
+        const span = Number(btn.getAttribute("data-card-span")) || 1;
+        const color = editingSection.getAttribute("data-card-color") || "default";
+        applyCardStyle(editingSection, { color: color, span: span });
+        paintEditorState();
+        save();
+      });
+    });
+    const closeBtn = document.getElementById("card-editor-close");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function () {
+        const dialog = document.getElementById("card-editor-dialog");
+        if (dialog && dialog.open) dialog.close();
+        editingSection = null;
+      });
+    }
+    document.querySelectorAll("#home-sections .home-section > .section-head").forEach(function (head) {
+      head.addEventListener("click", function (event) {
+        if (event.target.closest("button, a, input, select, .drag-handle, .section-toggle, .icon-add, .view-all-link")) {
+          return;
+        }
+        const section = head.closest(".home-section");
+        if (section) openCardEditor(section);
+      });
+    });
+  }
+
+  return { bind: bind, apply: apply, read: read };
 })();

@@ -289,12 +289,38 @@ const SLING_IMPORT = (function () {
     }
   }
 
+  function fillTimezones() {
+    const select = document.getElementById("sling-tz");
+    if (!select) return;
+    const prev = select.value;
+    const extras = typeof PLACE !== "undefined" && PLACE.extraZones ? PLACE.extraZones() : ["Europe/Amsterdam"];
+    const primary = typeof PLACE !== "undefined" && PLACE.timezone ? PLACE.timezone() : "Asia/Bangkok";
+    const list = extras.concat([primary]).filter(function (z, i, arr) { return z && arr.indexOf(z) === i; });
+    select.replaceChildren();
+    list.forEach(function (z) {
+      const opt = document.createElement("option");
+      opt.value = z;
+      opt.textContent = typeof PLACE !== "undefined" && PLACE.zoneDisplay ? PLACE.zoneDisplay(z) : z;
+      select.append(opt);
+    });
+    const localOpt = document.createElement("option");
+    localOpt.value = "local";
+    localOpt.textContent = "Dashboard local";
+    select.append(localOpt);
+    if (prev && Array.prototype.some.call(select.options, function (o) { return o.value === prev; })) {
+      select.value = prev;
+    } else if (list.length) {
+      select.value = list[0];
+    }
+  }
+
   function open() {
     const dialog = document.getElementById("sling-dialog");
     if (!dialog) return;
     parsedResult = null;
     setError("");
     fillPeople();
+    fillTimezones();
     const fileInput = document.getElementById("sling-file");
     if (fileInput) fileInput.value = "";
     const yearInput = document.getElementById("sling-year");

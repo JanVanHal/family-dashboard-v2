@@ -9,7 +9,8 @@ const SHOPPING = LIST_MODULE.create({
   favs: "shop-favs",
   copyBtn: "shop-copy",
   copyTitle: "Shopping list",
-  home: "",
+  home: "home-shop",
+  badge: "badge-shop",
   empty: "Nothing to buy.",
   more: "more on the Shop page.",
   homeEmpty: "Nothing open."

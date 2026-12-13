@@ -8,7 +8,24 @@ const PLACE = (function () {
     latitude: 19.9105,
     longitude: 99.8406,
     timezone: "Asia/Bangkok",
-    currency: "THB"
+    currency: "THB",
+    extraZones: ["Europe/Amsterdam"]
+  };
+  const ZONE_CODES = {
+    "Asia/Bangkok": "BKK",
+    "Europe/Amsterdam": "AMS",
+    "Europe/Brussels": "BRU",
+    "Europe/London": "LON",
+    "Europe/Paris": "PAR",
+    "Europe/Berlin": "BER",
+    "America/New_York": "NYC",
+    "America/Chicago": "CHI",
+    "America/Denver": "DEN",
+    "America/Los_Angeles": "LAX",
+    "Asia/Singapore": "SIN",
+    "Asia/Tokyo": "TYO",
+    "Australia/Sydney": "SYD",
+    "UTC": "UTC"
   };
   const FALLBACK_ZONES = [
     "UTC",
@@ -58,13 +75,51 @@ const PLACE = (function () {
     const timezone = String(data.timezone || "").trim();
     const currency = String(data.currency || "").trim().toUpperCase();
     const spotOk = name && Number.isFinite(lat) && lat >= -90 && lat <= 90 && Number.isFinite(lon) && lon >= -180 && lon <= 180;
+    const primaryZone = isZone(timezone) ? timezone : DEFAULTS.timezone;
+    let extras;
+    if (Array.isArray(data.extraZones)) {
+      extras = [];
+      data.extraZones.forEach(function (z) {
+        const clean = String(z || "").trim();
+        if (clean && clean !== primaryZone && isZone(clean) && extras.indexOf(clean) === -1) {
+          extras.push(clean);
+        }
+      });
+    } else {
+      extras = DEFAULTS.extraZones.filter(function (z) { return z !== primaryZone; });
+    }
     return {
       name: spotOk ? name : DEFAULTS.name,
       latitude: spotOk ? lat : DEFAULTS.latitude,
       longitude: spotOk ? lon : DEFAULTS.longitude,
-      timezone: isZone(timezone) ? timezone : DEFAULTS.timezone,
-      currency: CURRENCIES.indexOf(currency) >= 0 ? currency : DEFAULTS.currency
+      timezone: primaryZone,
+      currency: CURRENCIES.indexOf(currency) >= 0 ? currency : DEFAULTS.currency,
+      extraZones: extras
     };
+  }
+
+  function zoneShort(tz) {
+    if (ZONE_CODES[tz]) return ZONE_CODES[tz];
+    const parts = String(tz || "").split("/");
+    return (parts[parts.length - 1] || String(tz || "")).replace(/_/g, " ");
+  }
+
+  function zoneDisplay(tz) {
+    const city = (String(tz || "").split("/").pop() || tz).replace(/_/g, " ");
+    const code = ZONE_CODES[tz];
+    return code ? (code + " — " + city + " (" + tz + ")") : (city + " (" + tz + ")");
+  }
+
+  function extraZones() {
+    return state.extraZones.slice();
+  }
+
+  function allZones() {
+    const list = [state.timezone];
+    state.extraZones.forEach(function (z) {
+      if (list.indexOf(z) === -1) list.push(z);
+    });
+    return list;
   }
 
   function zoneOptions() {
@@ -146,6 +201,69 @@ const PLACE = (function () {
     }
     const money = document.getElementById("place-currency");
     if (money && money.value !== state.currency) money.value = state.currency;
+    paintExtraZones();
+  }
+
+  function paintExtraZones() {
+    const list = document.getElementById("place-extra-zones");
+    const addSelect = document.getElementById("place-extra-add");
+    if (addSelect && !addSelect.options.length) {
+      zoneOptions().forEach(function (name) {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = zoneDisplay(name);
+        addSelect.append(option);
+      });
+      addSelect.value = "Europe/London";
+    }
+    if (!list) return;
+    list.replaceChildren();
+    if (!state.extraZones.length) {
+      const empty = document.createElement("li");
+      empty.className = "item-meta";
+      empty.textContent = "No additional timezones configured.";
+      list.append(empty);
+      return;
+    }
+    state.extraZones.forEach(function (tz) {
+      const li = document.createElement("li");
+      const label = document.createElement("span");
+      label.className = "grow";
+      label.textContent = zoneDisplay(tz);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn danger";
+      btn.textContent = "Remove";
+      btn.addEventListener("click", function () { removeExtraZone(tz); });
+      li.append(label, btn);
+      list.append(li);
+    });
+  }
+
+  function addExtraZone(tz) {
+    const clean = String(tz || "").trim();
+    if (!isZone(clean) || clean === state.timezone || state.extraZones.indexOf(clean) !== -1) return;
+    persist({
+      name: state.name,
+      latitude: state.latitude,
+      longitude: state.longitude,
+      timezone: state.timezone,
+      currency: state.currency,
+      extraZones: state.extraZones.concat([clean])
+    });
+    setStatus("Added timezone " + zoneShort(clean) + ".");
+  }
+
+  function removeExtraZone(tz) {
+    persist({
+      name: state.name,
+      latitude: state.latitude,
+      longitude: state.longitude,
+      timezone: state.timezone,
+      currency: state.currency,
+      extraZones: state.extraZones.filter(function (z) { return z !== tz; })
+    });
+    setStatus("Removed timezone " + zoneShort(tz) + ".");
   }
 
   function persist(next) {
@@ -154,7 +272,8 @@ const PLACE = (function () {
       latitude: state.latitude,
       longitude: state.longitude,
       timezone: state.timezone,
-      currency: state.currency
+      currency: state.currency,
+      extraZones: state.extraZones.slice()
     };
     const clean = sanitise(next);
     localStorage.setItem(KEY, JSON.stringify(clean));
@@ -163,7 +282,7 @@ const PLACE = (function () {
     paintForm();
     if (window.SYNC) SYNC.touchField("place");
     const weather = prev.latitude !== clean.latitude || prev.longitude !== clean.longitude || prev.timezone !== clean.timezone;
-    const clock = prev.timezone !== clean.timezone;
+    const clock = prev.timezone !== clean.timezone || JSON.stringify(prev.extraZones) !== JSON.stringify(clean.extraZones);
     document.dispatchEvent(new CustomEvent("place-changed", {
       detail: { weather: weather, clock: clock }
     }));
@@ -247,7 +366,8 @@ const PLACE = (function () {
         latitude: state.latitude,
         longitude: state.longitude,
         timezone: timezone,
-        currency: nextCurrency
+        currency: nextCurrency,
+        extraZones: state.extraZones
       });
     } catch (err) {
       setStatus("Could not save in this browser.", true);
@@ -271,6 +391,13 @@ const PLACE = (function () {
     }
     if (form) form.addEventListener("submit", savePrefs);
     if (button) button.addEventListener("click", function () { search(); });
+    const addExtraBtn = document.getElementById("place-extra-add-btn");
+    const addExtraSelect = document.getElementById("place-extra-add");
+    if (addExtraBtn && addExtraSelect) {
+      addExtraBtn.addEventListener("click", function () {
+        addExtraZone(addExtraSelect.value);
+      });
+    }
   }
 
   paintChrome();
@@ -282,6 +409,12 @@ const PLACE = (function () {
     timezone: timezone,
     currency: currency,
     zoneLabel: zoneLabel,
+    zoneShort: zoneShort,
+    zoneDisplay: zoneDisplay,
+    extraZones: extraZones,
+    allZones: allZones,
+    addExtraZone: addExtraZone,
+    removeExtraZone: removeExtraZone,
     formatAmount: formatAmount
   };
 })();

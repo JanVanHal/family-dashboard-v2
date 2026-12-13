@@ -156,6 +156,7 @@ const SYNC = (function () {
 
     if (data.layout && typeof data.layout === "object" && shouldTake("layout")) {
       try { localStorage.setItem("family-dashboard-home-layout", JSON.stringify(data.layout)); } catch (e) {}
+      if (typeof LAYOUT !== "undefined" && LAYOUT.apply) LAYOUT.apply(data.layout);
       localTs.layout = Number(remoteTs.layout) || Date.now();
     }
 

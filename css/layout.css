@@ -111,7 +111,9 @@
   .home-sections {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .bento-wide {
+  .bento-wide,
+  .bento-span-2,
+  .bento-span-3 {
     grid-column: span 2;
   }
 }
@@ -205,7 +207,11 @@
   .home-sections {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .bento-wide {
+  .bento-wide,
+  .bento-span-2 {
     grid-column: span 2;
+  }
+  .bento-span-3 {
+    grid-column: span 3;
   }
 }

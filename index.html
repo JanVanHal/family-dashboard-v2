@@ -256,6 +256,27 @@
               </div>
             </article>
 
+            <article class="card home-section" data-section="shopping">
+              <header class="section-head">
+                <button type="button" class="drag-handle" aria-label="Drag Shop">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
+                </button>
+                <h2>Shop <span id="badge-shop" class="count-badge" hidden>0</span></h2>
+                <div class="section-actions">
+                  <button type="button" class="view-all-link" data-jump="shopping">View all →</button>
+                  <button type="button" id="home-add-shop" class="icon-add" aria-label="Add shopping item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Shop" title="Hide">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
+                  </button>
+                </div>
+              </header>
+              <div class="section-body">
+                <ul id="home-shop" class="list"></ul>
+              </div>
+            </article>
+
             <article class="card home-section" data-section="chores">
               <header class="section-head">
                 <button type="button" class="drag-handle" aria-label="Drag Chores">
@@ -300,16 +321,16 @@
 
             <article class="card home-section" data-section="meals">
               <header class="section-head">
-                <button type="button" class="drag-handle" aria-label="Drag Today's meals">
+                <button type="button" class="drag-handle" aria-label="Drag Meals">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
                 </button>
-                <h2>Today's meals</h2>
+                <h2>Meals</h2>
                 <div class="section-actions">
                   <button type="button" class="view-all-link" data-jump="meals">Week →</button>
                   <button type="button" id="home-add-meal" class="icon-add" aria-label="Add meal">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                   </button>
-                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Today's meals" title="Hide">
+                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Meals" title="Hide">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
                   </button>
                 </div>
@@ -618,7 +639,7 @@
               </div>
               <ul id="place-results" class="list"></ul>
               <p id="place-current" class="muted"></p>
-              <label>Timezone
+              <label>Primary timezone
                 <select id="place-zone"></select>
               </label>
               <label>Currency
@@ -630,6 +651,15 @@
               </label>
               <div class="setup-actions">
                 <button type="submit" class="btn primary">Save</button>
+              </div>
+              <div class="extra-zones-block">
+                <p class="pick-label">Additional &amp; import timezones</p>
+                <p class="muted">Shown on Home clocks and available in Event, CSV, and .ics timezone dropdowns.</p>
+                <ul id="place-extra-zones" class="list"></ul>
+                <div class="setup-actions">
+                  <select id="place-extra-add" aria-label="Add timezone"></select>
+                  <button type="button" id="place-extra-add-btn" class="btn">Add timezone</button>
+                </div>
               </div>
             </form>
             <p id="place-status" class="muted"></p>
@@ -888,6 +918,23 @@
         <ul id="imports-list" class="list"></ul>
         <p id="imports-empty" class="muted" hidden>No imported calendars yet.</p>
       </div>
+    </dialog>
+
+    <dialog id="card-editor-dialog">
+      <form id="card-editor-form" method="dialog">
+        <h2 id="card-editor-title">Edit card</h2>
+        <p class="pick-label">Colour</p>
+        <div id="card-editor-colours" class="card-color-choices" role="group" aria-label="Card colour"></div>
+        <p class="pick-label">Width (desktop)</p>
+        <div id="card-editor-widths" class="card-width-choices" role="group" aria-label="Card width">
+          <button type="button" class="btn" data-card-span="1">1 column</button>
+          <button type="button" class="btn" data-card-span="2">2 columns</button>
+          <button type="button" class="btn" data-card-span="3">3 columns</button>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" id="card-editor-close" class="btn primary">Done</button>
+        </div>
+      </form>
     </dialog>
 
     <dialog id="member-dialog">

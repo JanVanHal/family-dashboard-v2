@@ -192,18 +192,13 @@ const EVENTS = (function () {
     const select = document.getElementById("event-tz");
     if (!select) return;
     const tgt = TIME.zone();
-    const options = [
-      { value: "Asia/Bangkok", label: "BKK — Bangkok (Asia/Bangkok)" },
-      { value: "Europe/Amsterdam", label: "AMS — Amsterdam (Europe/Amsterdam)" }
-    ];
-    if (tgt !== "Asia/Bangkok" && tgt !== "Europe/Amsterdam") {
-      options.unshift({ value: tgt, label: "Dashboard local (" + TIME.zoneLabel() + ")" });
-    }
+    const zones = typeof PLACE !== "undefined" && PLACE.allZones ? PLACE.allZones() : ["Asia/Bangkok", "Europe/Amsterdam"];
+    if (zones.indexOf(tgt) === -1) zones.unshift(tgt);
     select.replaceChildren();
-    options.forEach(function (opt) {
+    zones.forEach(function (z) {
       const el = document.createElement("option");
-      el.value = opt.value;
-      el.textContent = opt.label;
+      el.value = z;
+      el.textContent = typeof PLACE !== "undefined" && PLACE.zoneDisplay ? PLACE.zoneDisplay(z) : z;
       select.append(el);
     });
     select.value = tgt;

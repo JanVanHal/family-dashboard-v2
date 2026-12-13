@@ -412,12 +412,38 @@ const ICS_IMPORT = (function () {
     }
   }
 
+  function fillTimezones() {
+    const select = document.getElementById("ics-tz");
+    if (!select) return;
+    const prev = select.value;
+    const extras = typeof PLACE !== "undefined" && PLACE.extraZones ? PLACE.extraZones() : ["Europe/Amsterdam"];
+    const primary = typeof PLACE !== "undefined" && PLACE.timezone ? PLACE.timezone() : "Asia/Bangkok";
+    const list = extras.concat([primary]).filter(function (z, i, arr) { return z && arr.indexOf(z) === i; });
+    select.replaceChildren();
+    const autoOpt = document.createElement("option");
+    autoOpt.value = "auto";
+    autoOpt.textContent = "Auto (from .ics / dashboard local)";
+    select.append(autoOpt);
+    list.forEach(function (z) {
+      const opt = document.createElement("option");
+      opt.value = z;
+      opt.textContent = typeof PLACE !== "undefined" && PLACE.zoneDisplay ? PLACE.zoneDisplay(z) : z;
+      select.append(opt);
+    });
+    if (prev && Array.prototype.some.call(select.options, function (o) { return o.value === prev; })) {
+      select.value = prev;
+    } else {
+      select.value = "auto";
+    }
+  }
+
   function open() {
     const dialog = document.getElementById("ics-dialog");
     if (!dialog) return;
     parsedEvents = [];
     setError("");
     fillPeople();
+    fillTimezones();
     const fileInput = document.getElementById("ics-file");
     if (fileInput) fileInput.value = "";
     updatePreview();

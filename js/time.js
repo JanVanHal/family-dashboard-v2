@@ -151,9 +151,13 @@ const TIME = (function () {
 
   function clocks(now) {
     const when = now || new Date();
+    const extras = typeof PLACE !== "undefined" && PLACE.extraZones ? PLACE.extraZones() : [AMSTERDAM];
+    const secondaryZone = extras.length ? extras[0] : "";
     return {
       local: face(when, zone()),
-      amsterdam: face(when, AMSTERDAM)
+      secondaryZone: secondaryZone,
+      secondary: secondaryZone ? face(when, secondaryZone) : null,
+      amsterdam: face(when, secondaryZone || AMSTERDAM)
     };
   }
 
@@ -355,6 +359,7 @@ const TIME = (function () {
     minutes: minutes,
     shiftEndIso: shiftEndIso,
     wallToDate: wallToDate,
-    convertWallTime: convertWallTime
+    convertWallTime: convertWallTime,
+    face: face
   };
 })();

@@ -495,3 +495,72 @@ input[type="color"] { width: 56px; height: 40px; border: 1px solid var(--line); 
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Home card editor, pastel card colours, inline board edit & extra zones */
+.home-section > .section-head { cursor: pointer; }
+.home-section[data-card-color="sand"] { background: #f6efe6; }
+.home-section[data-card-color="blush"] { background: #faece8; }
+.home-section[data-card-color="sage"] { background: #eaf2ec; }
+.home-section[data-card-color="sky"] { background: #e9f1f8; }
+.home-section[data-card-color="lavender"] { background: #f0ecf8; }
+.home-section[data-card-color="butter"] { background: #faf3dc; }
+:root[data-theme="dark"] .home-section[data-card-color="sand"] { background: #2b241d; }
+:root[data-theme="dark"] .home-section[data-card-color="blush"] { background: #30201d; }
+:root[data-theme="dark"] .home-section[data-card-color="sage"] { background: #1d2a21; }
+:root[data-theme="dark"] .home-section[data-card-color="sky"] { background: #1d2630; }
+:root[data-theme="dark"] .home-section[data-card-color="lavender"] { background: #262130; }
+:root[data-theme="dark"] .home-section[data-card-color="butter"] { background: #2d281a; }
+
+.card-color-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.card-color-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  cursor: pointer;
+  padding: 0;
+}
+.card-color-btn.is-active {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+}
+.card-width-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.card-width-choices .btn.is-active {
+  background: var(--ink);
+  color: var(--accent-ink);
+  border-color: var(--ink);
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.inline-edit-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+.inline-edit-form input {
+  flex: 1 1 180px;
+}
+.extra-zones-block {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
