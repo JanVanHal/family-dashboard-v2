@@ -497,6 +497,25 @@
 
         <section id="view-settings" class="view" hidden>
           <article class="card">
+            <h2>Family Sync (Cloudflare)</h2>
+            <p class="muted">Sync events, lists, meals, messages, and settings across devices using a shared family code — no sign-in needed.</p>
+            <form id="family-sync-form" class="place-form">
+              <label>Family Sync Code (min 6 characters)
+                <input id="sync-code-input" type="text" minlength="6" maxlength="64" placeholder="e.g. fam-4k8p-9x2m" autocomplete="off">
+              </label>
+              <label>Sync server URL
+                <input id="sync-url-input" type="url" placeholder="https://your-sync-worker.workers.dev" autocomplete="off">
+              </label>
+              <div class="setup-actions">
+                <button type="submit" id="sync-connect" class="btn primary">Connect &amp; Sync</button>
+                <button type="button" id="sync-generate" class="btn">Generate code</button>
+                <button type="button" id="sync-copy-link" class="btn" disabled>Copy family sync link</button>
+                <button type="button" id="sync-disconnect" class="btn danger" hidden>Disconnect</button>
+              </div>
+              <p id="sync-settings-status" class="muted"></p>
+            </form>
+          </article>
+          <article class="card">
             <h2>Dashboard name</h2>
             <p class="muted">Shown in the header, sidebar, and browser tab. Saved in this browser.</p>
             <form id="dashboard-name-form" class="place-form">
@@ -837,6 +856,7 @@
   <script src="js/place.js"></script>
   <script src="js/time.js"></script>
   <script src="js/sheets.js"></script>
+  <script src="js/sync.js"></script>
   <script src="js/cache.js"></script>
   <script src="js/favourites.js"></script>
   <script src="js/auth.js"></script>

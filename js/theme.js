@@ -56,6 +56,7 @@ const THEME = (function () {
         const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
         write(MODE_KEY, next);
         applyMode(next);
+        if (window.SYNC) SYNC.touchField("theme");
       });
     }
     document.querySelectorAll("[data-palette-choice]").forEach(function (button) {
@@ -63,9 +64,14 @@ const THEME = (function () {
         const next = paletteName(button.getAttribute("data-palette-choice"));
         write(PALETTE_KEY, next);
         applyPalette(next);
+        if (window.SYNC) SYNC.touchField("palette");
       });
     });
   }
 
-  return { bind: bind };
+  return {
+    bind: bind,
+    applyMode: applyMode,
+    applyPalette: applyPalette
+  };
 })();

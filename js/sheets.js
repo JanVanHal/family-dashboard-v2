@@ -11,9 +11,16 @@ const SHEETS = (function () {
     messages: ["id", "author", "body", "at"],
     meals: ["id", "day", "slot", "text"],
     info: ["id", "label", "value"],
-    events: ["id", "title", "date", "time", "memberId", "colour"],
+    events: ["id", "title", "date", "time", "memberId", "colour", "uid"],
     favourites: ["id", "list", "text"]
   };
+  let suppressSyncNotify = false;
+
+  function notifySync() {
+    if (!suppressSyncNotify && window.SYNC && SYNC.schedulePush) {
+      SYNC.schedulePush();
+    }
+  }
 
   function newId() {
     return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
@@ -34,7 +41,7 @@ const SHEETS = (function () {
     const today = todayIso();
     const tomorrow = addDays(today, 1);
     const nowIso = new Date().toISOString();
-    return {
+    const base = {
       members: [
         ["m_jan", "Jan", "jan@family.local", "#c4623e", "no", "🏡"],
         ["m_alex", "Alex", "alex@family.local", "#386a56", "no", "🌿"],
@@ -78,8 +85,18 @@ const SHEETS = (function () {
         ["f_2", "shopping", "Bread"],
         ["f_3", "meals", "Pasta pesto"],
         ["f_4", "chores", "Take out recycling"]
-      ]
+      ],
+      _meta: {},
+      _tombstones: {}
     };
+    Object.keys(TABS).forEach(function (tab) {
+      base._meta[tab] = {};
+      base._tombstones[tab] = {};
+      base[tab].forEach(function (row) {
+        if (row && row[0]) base._meta[tab][String(row[0])] = { updatedAt: 1 };
+      });
+    });
+    return base;
   }
 
   function loadDb() {
@@ -96,8 +113,12 @@ const SHEETS = (function () {
         saveDb(seeded);
         return seeded;
       }
+      if (!parsed._meta || typeof parsed._meta !== "object") parsed._meta = {};
+      if (!parsed._tombstones || typeof parsed._tombstones !== "object") parsed._tombstones = {};
       Object.keys(TABS).forEach(function (tab) {
         if (!Array.isArray(parsed[tab])) parsed[tab] = [];
+        if (!parsed._meta[tab] || typeof parsed._meta[tab] !== "object") parsed._meta[tab] = {};
+        if (!parsed._tombstones[tab] || typeof parsed._tombstones[tab] !== "object") parsed._tombstones[tab] = {};
       });
       return parsed;
     } catch (err) {
@@ -145,8 +166,15 @@ const SHEETS = (function () {
   async function append(tab, values) {
     if (!TABS[tab]) throw new Error("Unknown table: " + tab);
     const db = loadDb();
-    db[tab].push(values.map(function (v) { return v == null ? "" : String(v); }));
+    const row = values.map(function (v) { return v == null ? "" : String(v); });
+    db[tab].push(row);
+    const id = row[0];
+    if (id) {
+      db._meta[tab][id] = { updatedAt: Date.now() };
+      delete db._tombstones[tab][id];
+    }
     saveDb(db);
+    notifySync();
     return db[tab].length + 1;
   }
 
@@ -157,8 +185,15 @@ const SHEETS = (function () {
     if (idx < 0 || idx >= db[tab].length) {
       throw new Error("Row not found.");
     }
-    db[tab][idx] = values.map(function (v) { return v == null ? "" : String(v); });
+    const row = values.map(function (v) { return v == null ? "" : String(v); });
+    db[tab][idx] = row;
+    const id = row[0];
+    if (id) {
+      db._meta[tab][id] = { updatedAt: Date.now() };
+      delete db._tombstones[tab][id];
+    }
     saveDb(db);
+    notifySync();
   }
 
   async function removeRow(tab, rowNumber) {
@@ -166,8 +201,27 @@ const SHEETS = (function () {
     const db = loadDb();
     const idx = Number(rowNumber) - 2;
     if (idx < 0 || idx >= db[tab].length) return;
-    db[tab].splice(idx, 1);
+    const removed = db[tab].splice(idx, 1)[0];
+    const id = removed && removed[0] ? String(removed[0]) : "";
+    if (id) {
+      const now = Date.now();
+      if (tab === "meals" && removed[1] && removed[2]) {
+        const mealKey = String(removed[1]) + ":" + String(removed[2]);
+        db._tombstones.meals[mealKey] = {
+          id: id,
+          day: String(removed[1]),
+          slot: String(removed[2]),
+          text: "",
+          updatedAt: now,
+          deletedAt: now
+        };
+      } else {
+        db._tombstones[tab][id] = { id: id, updatedAt: now, deletedAt: now };
+      }
+      delete db._meta[tab][id];
+    }
     saveDb(db);
+    notifySync();
   }
 
   function memberValues(item) {
@@ -236,6 +290,133 @@ const SHEETS = (function () {
     return empty;
   }
 
+  function exportSyncTables() {
+    const db = loadDb();
+    const mapTab = function (localTab) {
+      const headers = TABS[localTab];
+      const meta = db._meta[localTab] || {};
+      const list = (db[localTab] || []).map(function (row) {
+        const obj = {};
+        headers.forEach(function (k, i) { obj[k] = row[i] != null ? String(row[i]) : ""; });
+        const m = meta[obj.id];
+        obj.updatedAt = m && m.updatedAt ? Number(m.updatedAt) : 1;
+        return obj;
+      }).filter(function (o) { return o.id; });
+      const tombs = db._tombstones[localTab] || {};
+      Object.keys(tombs).forEach(function (id) {
+        if (!list.some(function (o) { return o.id === id; })) {
+          list.push(tombs[id]);
+        }
+      });
+      return list;
+    };
+
+    const mealsObj = {};
+    (db.meals || []).forEach(function (row) {
+      const id = String(row[0] || "");
+      const day = String(row[1] || "");
+      const slot = String(row[2] || "");
+      const text = String(row[3] || "");
+      if (!day || !slot) return;
+      const m = db._meta.meals && db._meta.meals[id];
+      mealsObj[day + ":" + slot] = {
+        id: id,
+        day: day,
+        slot: slot,
+        text: text,
+        updatedAt: m && m.updatedAt ? Number(m.updatedAt) : 1
+      };
+    });
+    Object.keys(db._tombstones.meals || {}).forEach(function (k) {
+      if (!mealsObj[k]) mealsObj[k] = db._tombstones.meals[k];
+    });
+
+    return {
+      members: mapTab("members"),
+      schedules: mapTab("schedules"),
+      shop: mapTab("shopping"),
+      chores: mapTab("chores"),
+      todos: mapTab("todos"),
+      messages: mapTab("messages"),
+      info: mapTab("info"),
+      events: mapTab("events"),
+      favourites: mapTab("favourites"),
+      meals: mealsObj
+    };
+  }
+
+  function applySyncTables(serverData) {
+    if (!serverData || typeof serverData !== "object") return;
+    suppressSyncNotify = true;
+    try {
+      const db = loadDb();
+      const applyTab = function (localTab, remoteKey) {
+        const remoteList = Array.isArray(serverData[remoteKey]) ? serverData[remoteKey] : null;
+        if (!remoteList) return;
+        const headers = TABS[localTab];
+        const active = [];
+        const meta = {};
+        const tombs = {};
+        remoteList.forEach(function (item) {
+          if (!item || !item.id) return;
+          const id = String(item.id);
+          const updatedAt = Number(item.updatedAt) || 1;
+          const deletedAt = Number(item.deletedAt) || 0;
+          if (deletedAt && deletedAt >= updatedAt) {
+            tombs[id] = { id: id, updatedAt: updatedAt, deletedAt: deletedAt };
+            return;
+          }
+          const row = headers.map(function (k) { return item[k] != null ? String(item[k]) : ""; });
+          active.push(row);
+          meta[id] = { updatedAt: updatedAt };
+        });
+        db[localTab] = active;
+        db._meta[localTab] = meta;
+        db._tombstones[localTab] = tombs;
+      };
+
+      applyTab("members", "members");
+      applyTab("schedules", "schedules");
+      applyTab("shopping", "shop");
+      applyTab("chores", "chores");
+      applyTab("todos", "todos");
+      applyTab("messages", "messages");
+      applyTab("info", "info");
+      applyTab("events", "events");
+      applyTab("favourites", "favourites");
+
+      if (serverData.meals && typeof serverData.meals === "object" && !Array.isArray(serverData.meals)) {
+        const activeMeals = [];
+        const mealMeta = {};
+        const mealTombs = {};
+        Object.keys(serverData.meals).forEach(function (key) {
+          const item = serverData.meals[key];
+          if (!item) return;
+          const parts = key.split(":");
+          const day = String(item.day || parts[0] || "");
+          const slot = String(item.slot || parts[1] || "");
+          if (!day || !slot) return;
+          const id = String(item.id || ("ml_" + day + "_" + slot));
+          const updatedAt = Number(item.updatedAt) || 1;
+          const deletedAt = Number(item.deletedAt) || 0;
+          if (deletedAt && deletedAt >= updatedAt) {
+            mealTombs[key] = { id: id, day: day, slot: slot, text: "", updatedAt: updatedAt, deletedAt: deletedAt };
+            return;
+          }
+          activeMeals.push([id, day, slot, String(item.text || "")]);
+          mealMeta[id] = { updatedAt: updatedAt };
+        });
+        db.meals = activeMeals;
+        db._meta.meals = mealMeta;
+        db._tombstones.meals = mealTombs;
+      }
+
+      saveDb(db);
+    } finally {
+      suppressSyncNotify = false;
+    }
+  }
+
   return {
     configure: function () {},
     newId: newId,
@@ -247,6 +428,8 @@ const SHEETS = (function () {
     removeRow: removeRow,
     memberValues: memberValues,
     shiftValues: shiftValues,
+    exportSyncTables: exportSyncTables,
+    applySyncTables: applySyncTables,
     exportData: exportData,
     importData: importData,
     clearAll: clearAll

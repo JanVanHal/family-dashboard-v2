@@ -27,6 +27,7 @@ const SETTINGS = (function () {
       else localStorage.removeItem(NAME_KEY);
     } catch (err) { /* ignore */ }
     applyDashboardName(clean);
+    if (window.SYNC) SYNC.touchField("dashboardName");
     if (announce && typeof UI !== "undefined") {
       UI.toast(clean ? "Dashboard name saved." : "Dashboard name reset.", "success");
     }
@@ -131,6 +132,7 @@ const SETTINGS = (function () {
 
   return {
     bind: bind,
+    applyDashboardName: applyDashboardName,
     consumeLink: function () {},
     paintCard: function () {},
     prepareSetup: function () {},

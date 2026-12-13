@@ -21,6 +21,7 @@ const LAYOUT = (function () {
   function write(state) {
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
+      if (window.SYNC) SYNC.touchField("layout");
     } catch (err) {
       /* private mode */
     }
@@ -123,6 +124,7 @@ const LAYOUT = (function () {
     }
     try {
       localStorage.removeItem(KEY);
+      if (window.SYNC) SYNC.touchField("layout");
     } catch (err) {
       /* private mode */
     }

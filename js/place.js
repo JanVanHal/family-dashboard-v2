@@ -161,6 +161,7 @@ const PLACE = (function () {
     state = clean;
     paintChrome();
     paintForm();
+    if (window.SYNC) SYNC.touchField("place");
     const weather = prev.latitude !== clean.latitude || prev.longitude !== clean.longitude || prev.timezone !== clean.timezone;
     const clock = prev.timezone !== clean.timezone;
     document.dispatchEvent(new CustomEvent("place-changed", {

@@ -72,19 +72,22 @@ const CACHE = (function () {
 
   function paintAge() {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      setPill("Offline · cached", "offline");
+      setPill("Offline", "offline");
       return;
     }
-    if (!lastSyncAt) return;
-    const mins = Math.floor((Date.now() - lastSyncAt) / 60000);
-    if (mins < 1) setPill("Synced just now", "ok");
-    else if (mins < 60) setPill("Synced " + mins + "m ago", "ok");
-    else setPill("Synced " + Math.floor(mins / 60) + "h ago", "ok");
+    if (window.SYNC && SYNC.isEnabled && SYNC.isEnabled()) {
+      const state = SYNC.status ? SYNC.status() : { state: "ok" };
+      if (state.state === "updating") setPill("Syncing…", "updating");
+      else if (state.state === "offline") setPill("Offline", "offline");
+      else setPill("Cloud synced", "ok");
+      return;
+    }
+    setPill("Local only", "ok");
   }
 
   function updating() {
     if (typeof navigator !== "undefined" && navigator.onLine === false) {
-      setPill("Offline · cached", "offline");
+      setPill("Offline", "offline");
       return;
     }
     setPill("Syncing…", "updating");
@@ -113,6 +116,8 @@ const CACHE = (function () {
     generation: function () { return epoch; },
     updating: updating,
     updated: updated,
+    setPill: setPill,
+    paintAge: paintAge,
     hideNote: hideNote
   };
 })();

@@ -1,5 +1,5 @@
 /* Lightweight zero-build service worker for Family Home PWA shell. */
-const CACHE_NAME = "family-home-v2-shell-8";
+const CACHE_NAME = "family-home-v2-shell-10";
 const SHELL = [
   "./",
   "./index.html",
@@ -7,6 +7,7 @@ const SHELL = [
   "./icons/icon.svg",
   "./js/sling.js",
   "./js/ics.js",
+  "./js/sync.js",
   "./css/tokens.css",
   "./css/layout.css",
   "./css/components.css",

@@ -269,6 +269,7 @@
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(function () {});
     }
+    if (window.SYNC) SYNC.consumeUrlParam();
     THEME.bind();
     if (typeof UI !== "undefined") UI.bind();
     WEATHER.start();
@@ -292,13 +293,20 @@
     LAYOUT.bind();
     SETTINGS.bind();
     PLACE.bind();
+    if (window.SYNC) SYNC.bind();
     SETTINGS.subscribe(onSettings);
     const syncPill = document.getElementById("sync-pill");
     if (syncPill) {
       syncPill.addEventListener("click", function () {
+        if (window.SYNC && SYNC.isEnabled()) SYNC.syncNow();
         if (AUTH.getProfile()) refreshQuiet();
       });
     }
+    document.addEventListener("sync-applied", function () {
+      if (typeof UI !== "undefined" && UI.paintMemberFilter) UI.paintMemberFilter();
+      if (AUTH.getProfile()) refreshQuiet();
+      if (typeof CALENDAR !== "undefined" && CALENDAR.refresh) CALENDAR.refresh().catch(function () {});
+    });
     document.querySelectorAll("[data-list-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const tab = btn.getAttribute("data-list-tab");
@@ -324,6 +332,7 @@
         }
         if (view === "settings") {
           PLACE.paintForm();
+          if (window.SYNC) SYNC.paintSettings();
         }
         if (view === "calendar") {
           CALENDAR.refresh().catch(function () {});
