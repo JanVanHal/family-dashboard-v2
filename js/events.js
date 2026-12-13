@@ -371,6 +371,7 @@ const EVENTS = (function () {
     load: load,
     edit: edit,
     add: add,
+    openAdd: add,
     inRange: inRange,
     onDay: onDay,
     upcoming: upcoming,

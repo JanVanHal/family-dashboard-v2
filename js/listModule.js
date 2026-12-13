@@ -243,7 +243,11 @@ const LIST_MODULE = (function () {
             });
           });
 
-          li.append(box, title, star, who, remove);
+          const controls = document.createElement("div");
+          controls.className = "task-controls";
+          controls.append(star, who, remove);
+
+          li.append(box, title, controls);
           list.append(li);
         });
       }

@@ -221,7 +221,11 @@ const CALENDAR = (function () {
       el.className = "day-cell" + (cell.iso === today ? " is-today" : "") + (cell.iso === openIso ? " is-selected" : "") + (out ? " is-out" : "");
       el.dataset.iso = cell.iso;
       el.dataset.label = TIME.dayLabel(cell.iso);
-      el.addEventListener("click", function () { CALDAY.open(cell.iso, viewEvents); });
+      el.addEventListener("click", function () {
+        CALDAY.open(cell.iso, viewEvents);
+        const dayHasEvents = viewEvents.some(function (event) { return event.iso === cell.iso; });
+        if (!dayHasEvents && window.EVENTS) EVENTS.add(cell.iso);
+      });
       const num = document.createElement("div");
       num.className = "day-num";
       num.textContent = String(Number(cell.iso.slice(8)));

@@ -88,6 +88,10 @@ const CALDAY = (function () {
     iso = next || "";
     mark();
     paint(events);
+    const panel = document.getElementById("cal-day");
+    if (panel && !panel.hidden && typeof panel.scrollIntoView === "function") {
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   }
 
   function close() {
@@ -106,6 +110,12 @@ const CALDAY = (function () {
   }
 
   function bind() {
+    const addBtn = document.getElementById("cal-day-add");
+    if (addBtn) {
+      addBtn.addEventListener("click", function () {
+        if (window.EVENTS) EVENTS.add(iso || TIME.todayIso());
+      });
+    }
     const button = document.getElementById("cal-day-close");
     if (button) button.addEventListener("click", close);
   }

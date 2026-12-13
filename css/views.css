@@ -141,8 +141,38 @@ html[data-theme="dark"] .forecast-day {
 .composer select { flex: 0 1 180px; }
 .composer .btn { flex: 0 0 auto; }
 
-.list li.task-row { align-items: center; flex-wrap: wrap; }
-.task-row select { flex: 1 1 140px; max-width: 210px; }
+.list li.task-row { align-items: center; flex-wrap: nowrap; }
+.task-row .item-title { min-width: 0; overflow-wrap: break-word; }
+.task-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.task-row select { flex: 0 1 170px; max-width: 190px; }
+@media (max-width: 640px) {
+  .list li.task-row {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 10px 12px;
+    align-items: start;
+  }
+  .list li.task-row .task-check { margin-top: 2px; }
+  .list li.task-row .item-title {
+    grid-column: 2;
+    width: 100%;
+  }
+  .list li.task-row .task-controls {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .list li.task-row .task-controls select {
+    flex: 1 1 120px;
+    min-width: 0;
+    max-width: none;
+  }
+}
 .task-check {
   width: 20px;
   height: 20px;
