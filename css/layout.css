@@ -121,14 +121,18 @@
     padding: 24px 32px 48px;
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
     align-items: start;
-    gap: 32px;
+    column-gap: 0;
+    row-gap: 20px;
   }
   #app.is-sidebar-collapsed {
     grid-template-columns: 72px minmax(0, 1fr);
   }
-  #app.is-sidebar-collapsed .sidebar-label,
-  #app.is-sidebar-collapsed .sidebar-brand-text {
+  #app.is-sidebar-collapsed .sidebar-label {
     display: none;
+  }
+  #app.is-sidebar-collapsed .sidebar-head {
+    justify-content: center;
+    padding-right: 0;
   }
   #app.is-sidebar-collapsed .sidebar-btn {
     justify-content: center;
@@ -143,20 +147,30 @@
     top: 24px;
     background: var(--bg);
     border-right: 1px solid var(--line);
-    padding: 4px 16px 16px 0;
+    padding: 0 0 16px 0;
   }
   .sidebar-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 8px;
-    padding: 4px 0 14px;
+    height: 56px;
+    padding: 0 16px 14px 0;
     border-bottom: 1px solid var(--line);
-    margin-bottom: 8px;
+    margin-bottom: 12px;
   }
   .sidebar-nav {
     display: grid;
     gap: 4px;
+    padding-right: 16px;
+  }
+  .topbar {
+    min-height: 56px;
+    padding: 0 0 14px 24px;
+  }
+  .member-filter-bar,
+  #main {
+    padding-left: 24px;
   }
   .sidebar-btn {
     display: flex;

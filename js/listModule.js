@@ -120,7 +120,8 @@ const LIST_MODULE = (function () {
     }
 
     function paintHome() {
-      const open = sorted().filter(function (item) { return !item.done; });
+      const allSorted = sorted();
+      const open = allSorted.filter(function (item) { return !item.done; });
       if (BADGE && typeof UI !== "undefined") UI.setBadge(BADGE, open.length);
       if (!HOME) return;
       const list = document.getElementById(HOME);
@@ -133,19 +134,40 @@ const LIST_MODULE = (function () {
         list.append(item);
         return;
       }
-      if (!open.length) {
+      const hasCheckboxes = TAB === "chores" || TAB === "todos";
+      const visible = hasCheckboxes ? allSorted : open;
+      if (!visible.length) {
         const item = document.createElement("li");
         item.className = "item-meta";
         item.textContent = HOME_EMPTY;
         list.append(item);
         return;
       }
-      open.slice(0, 6).forEach(function (item) {
+      visible.slice(0, 6).forEach(function (item) {
         const member = item.memberId ? MEMBERS.byId(item.memberId) : null;
         const li = document.createElement("li");
-        const swatch = document.createElement("span");
-        swatch.className = "swatch";
-        swatch.style.background = member && member.colour ? member.colour : "var(--line)";
+        if (hasCheckboxes) {
+          li.className = "task-row" + (item.done ? " is-done" : "");
+          const box = document.createElement("input");
+          box.type = "checkbox";
+          box.className = "task-check";
+          box.checked = item.done;
+          box.setAttribute("aria-label", "Done: " + item.text);
+          box.addEventListener("change", function () {
+            li.classList.toggle("is-done", box.checked);
+            const done = box.checked;
+            enqueue(function () { return savePatch(item.id, { done: done }); }).catch(function (err) {
+              render();
+              fail(err);
+            });
+          });
+          li.append(box);
+        } else {
+          const swatch = document.createElement("span");
+          swatch.className = "swatch";
+          swatch.style.background = member && member.colour ? member.colour : "var(--line)";
+          li.append(swatch);
+        }
         const body = document.createElement("div");
         body.className = "grow";
         const title = document.createElement("div");
@@ -155,13 +177,13 @@ const LIST_MODULE = (function () {
         meta.className = "item-meta";
         meta.textContent = personName(item.memberId);
         body.append(title, meta);
-        li.append(swatch, body);
+        li.append(body);
         list.append(li);
       });
-      if (open.length > 6) {
+      if (visible.length > 6) {
         const more = document.createElement("li");
         more.className = "item-meta";
-        more.textContent = (open.length - 6) + " " + MORE;
+        more.textContent = (visible.length - 6) + " " + MORE;
         list.append(more);
       }
     }
