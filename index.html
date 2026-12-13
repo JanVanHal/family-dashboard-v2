@@ -350,7 +350,10 @@
               <button type="button" id="cal-next" class="btn sm">Next</button>
             </div>
             <h2 id="cal-title" class="toolbar-title"></h2>
-            <button type="button" id="cal-add" class="btn primary">Add event</button>
+            <div class="toolbar-nav">
+              <button type="button" id="cal-import-csv" class="btn">Import CSV</button>
+              <button type="button" id="cal-add" class="btn primary">Add event</button>
+            </div>
           </div>
           <div id="cal-grid" class="cal-grid"></div>
           <article id="cal-day" class="card cal-day" hidden>
@@ -735,6 +738,37 @@
       </form>
     </dialog>
 
+    <dialog id="sling-dialog">
+      <form id="sling-form">
+        <div class="dialog-head">
+          <h2>Import Sling CSV</h2>
+        </div>
+        <label>Calendar / Import name
+          <input id="sling-name" type="text" required maxlength="60" placeholder="Work Jan" value="Work Jan" autocomplete="off">
+        </label>
+        <label>Sling CSV file
+          <input id="sling-file" type="file" accept=".csv,text/csv" required>
+        </label>
+        <div class="row-2">
+          <label>Start year
+            <input id="sling-year" type="number" min="2020" max="2099" required>
+          </label>
+          <label>Who
+            <select id="sling-who"></select>
+          </label>
+          <label>Colour
+            <input id="sling-colour" type="color" value="#3b82f6">
+          </label>
+        </div>
+        <p id="sling-preview" class="muted" hidden></p>
+        <p id="sling-error" class="error" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" id="sling-cancel" class="btn ghost">Cancel</button>
+          <button type="submit" id="sling-submit" class="btn primary" disabled>Import</button>
+        </div>
+      </form>
+    </dialog>
+
     <dialog id="member-dialog">
       <form id="member-form" method="dialog">
         <h2 id="member-dialog-title">Family member</h2>
@@ -779,6 +813,7 @@
   <script src="js/members.js"></script>
   <script src="js/schedules.js"></script>
   <script src="js/events.js"></script>
+  <script src="js/sling.js"></script>
   <script src="js/localcal.js"></script>
   <script src="js/calprefs.js"></script>
   <script src="js/mailfilters.js"></script>

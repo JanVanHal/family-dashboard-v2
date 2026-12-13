@@ -366,12 +366,54 @@ const EVENTS = (function () {
     });
   }
 
+  function isDuplicate(draft) {
+    return items.some(function (item) {
+      return item.date === draft.date && item.time === draft.time && item.title === draft.title;
+    });
+  }
+
+  function countDuplicates(drafts) {
+    return (drafts || []).filter(isDuplicate).length;
+  }
+
+  async function bulkImport(drafts) {
+    let added = 0;
+    let skipped = 0;
+    for (let i = 0; i < (drafts || []).length; i += 1) {
+      const d = drafts[i];
+      if (isDuplicate(d)) {
+        skipped += 1;
+        continue;
+      }
+      const item = {
+        id: SHEETS.newId(),
+        title: String(d.title || "").trim().slice(0, 120),
+        date: d.date,
+        time: hm(d.time),
+        memberId: d.memberId,
+        colour: safeColour(d.colour),
+        _row: 0
+      };
+      const row = await SHEETS.append(TAB, values(item));
+      item._row = row;
+      items.push(item);
+      added += 1;
+    }
+    if (added > 0) {
+      remember();
+      document.dispatchEvent(new CustomEvent("family-events"));
+    }
+    return { added: added, skipped: skipped };
+  }
+
   return {
     bind: bind,
     load: load,
     edit: edit,
     add: add,
     openAdd: add,
+    bulkImport: bulkImport,
+    countDuplicates: countDuplicates,
     inRange: inRange,
     onDay: onDay,
     upcoming: upcoming,
