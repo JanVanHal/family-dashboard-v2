@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#c4623e">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Family Home</title>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -35,7 +36,6 @@
   <link rel="stylesheet" href="css/picks.css">
   <link rel="stylesheet" href="css/clock.css">
   <link rel="stylesheet" href="css/theme.css">
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <div id="app">
@@ -76,10 +76,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <span class="sidebar-label">Board</span>
         </button>
-        <button type="button" class="sidebar-btn nav-btn" data-view="mail">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-          <span class="sidebar-label">Mail</span>
-        </button>
         <button type="button" class="sidebar-btn nav-btn" data-view="members">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span class="sidebar-label">Family</span>
@@ -117,7 +113,6 @@
             <span>Quick add</span>
           </button>
           <button type="button" id="theme-toggle" class="btn ghost sm" aria-label="Toggle colour mode">Theme</button>
-          <button type="button" id="sign-out" class="btn ghost sm" hidden>Sign out</button>
         </div>
       </header>
 
@@ -346,24 +341,6 @@
                 <ul id="home-messages" class="list"></ul>
               </div>
             </article>
-
-            <article class="card home-section" data-section="mail">
-              <header class="section-head">
-                <button type="button" class="drag-handle" aria-label="Drag Mail">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
-                </button>
-                <h2>Mail <span id="badge-mail" class="count-badge" hidden>0</span></h2>
-                <div class="section-actions">
-                  <button type="button" class="view-all-link" data-jump="mail">Inbox →</button>
-                  <button type="button" class="section-toggle icon-btn" aria-expanded="true" aria-label="Hide Mail" title="Hide">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 15l-6-6-6 6"/></svg>
-                  </button>
-                </div>
-              </header>
-              <div class="section-body">
-                <ul id="home-mail" class="list"></ul>
-              </div>
-            </article>
           </div>
         </section>
 
@@ -519,14 +496,18 @@
 
         <section id="view-settings" class="view" hidden>
           <article class="card">
-            <h2>Google setup</h2>
-            <div id="google-setup-status"></div>
+            <h2>Local backup &amp; data</h2>
+            <p class="muted">Everything is saved in this browser's localStorage. Export a JSON backup anytime or import one on another device.</p>
             <div class="setup-actions">
-              <button type="button" id="settings-change" class="btn">Change</button>
-              <button type="button" id="settings-copy" class="btn">Copy family link</button>
-              <button type="button" id="settings-clear" class="btn danger">Clear</button>
+              <button type="button" id="local-export" class="btn primary">Export JSON</button>
+              <label class="btn" style="cursor:pointer;">
+                Import JSON
+                <input id="local-import" type="file" accept="application/json,.json" hidden>
+              </label>
+              <button type="button" id="local-reseed" class="btn">Reset demo data</button>
+              <button type="button" id="local-clear" class="btn danger">Clear all data</button>
             </div>
-            <p id="settings-copy-status" class="muted" hidden></p>
+            <p id="local-data-status" class="muted"></p>
           </article>
           <article class="card">
             <h2>Colours</h2>
@@ -641,7 +622,6 @@
         </div>
         <div class="more-grid">
           <button type="button" class="more-tile nav-btn" data-view="meals">Meals</button>
-          <button type="button" class="more-tile nav-btn" data-view="mail">Mail</button>
           <button type="button" class="more-tile nav-btn" data-view="members">Family</button>
           <button type="button" class="more-tile nav-btn" data-view="info">Info</button>
           <button type="button" class="more-tile nav-btn" data-view="settings">Settings</button>

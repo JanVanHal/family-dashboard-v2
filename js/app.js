@@ -1,8 +1,8 @@
 /* Wires panels, theme, setup, and sign-in. New panels: add a nav button, a section, and a js file. */
 (function () {
   const VIEWS = [
-    "view-setup", "view-signin", "view-home", "view-calendar", "view-lists", "view-members",
-    "view-mail", "view-messages", "view-meals", "view-info", "view-settings"
+    "view-home", "view-calendar", "view-lists", "view-members",
+    "view-messages", "view-meals", "view-info", "view-settings"
   ];
   let view = "home";
   let activeListTab = "shopping";
@@ -220,14 +220,16 @@
     const who = document.getElementById("who");
     who.hidden = false;
     paintWho();
-    document.getElementById("sign-out").hidden = false;
+    const signOutBtn = document.getElementById("sign-out");
+    if (signOutBtn) signOutBtn.hidden = false;
     document.getElementById("nav").hidden = false;
     const sb = document.getElementById("sidebar");
     if (sb) sb.hidden = false;
     const qa = document.getElementById("quick-add-btn");
     if (qa) qa.hidden = false;
     if (typeof UI !== "undefined") UI.paintMemberFilter();
-    document.getElementById("auth-error").hidden = true;
+    const authErr = document.getElementById("auth-error");
+    if (authErr) authErr.hidden = true;
     MAILFILTERS.paintChips();
     markNav(view);
     showOnly("view-" + view);
@@ -319,73 +321,24 @@
           selectListTab(activeListTab);
         }
         if (view === "settings") {
-          SETTINGS.paintCard();
           PLACE.paintForm();
-          CALPREFS.paint();
-          MAILFILTERS.paintSettings();
         }
         if (view === "calendar") {
-          CALENDAR.refresh().catch(function (err) {
-            if (err && err.code === 401) document.dispatchEvent(new CustomEvent("auth-expired"));
-          });
+          CALENDAR.refresh().catch(function () {});
         }
         const openers = {
-          mail: GMAIL,
           lists: activeListTab === "chores" ? CHORES : activeListTab === "todos" ? TODOS : SHOPPING,
           messages: MESSAGES,
           meals: MEALS,
           info: INFO
         };
         if (changed && openers[view]) {
-          openers[view].load().catch(function (err) {
-            if (err && err.code === 401) document.dispatchEvent(new CustomEvent("auth-expired"));
-          });
+          openers[view].load().catch(function () {});
         }
       });
     });
-    document.getElementById("sign-in").addEventListener("click", function () {
-      const error = document.getElementById("auth-error");
-      error.hidden = true;
-      AUTH.signIn().catch(function (err) {
-        error.hidden = false;
-        error.textContent = err.message || "Sign-in did not finish.";
-      });
-    });
-    document.getElementById("sign-out").addEventListener("click", function () {
-      view = "home";
-      markNav(view);
-      CALENDAR.reset();
-      GMAIL.clear();
-      HOME.stop();
-      AUTH.signOut();
-      CALPREFS.clear();
-      MAILFILTERS.clearActive();
-    });
-    document.addEventListener("auth-expired", function () {
-      view = "home";
-      markNav(view);
-      CALENDAR.reset();
-      GMAIL.clear();
-      HOME.stop();
-      AUTH.signOut();
-      CALPREFS.clear();
-      MAILFILTERS.clearActive();
-      const error = document.getElementById("auth-error");
-      error.hidden = false;
-      error.textContent = "Google sign-in expired. Sign in again.";
-    });
     document.addEventListener("family-data", paintWho);
-    AUTH.subscribe(paint);
-    if (AUTH.missingConfig().length) {
-      setupScreen();
-      return;
-    }
-    signedOut();
-    AUTH.init().catch(function (err) {
-      const error = document.getElementById("auth-error");
-      error.hidden = false;
-      error.textContent = err.message;
-    });
+    signedIn();
   }
 
   boot();
