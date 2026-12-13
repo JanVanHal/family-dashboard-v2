@@ -233,6 +233,7 @@ const LAYOUT = (function () {
   }
 
   function onToggle(event) {
+    event.stopPropagation();
     const section = event.currentTarget.closest(".home-section");
     if (!section) return;
     setCollapsed(section, !section.classList.contains("is-collapsed"));
@@ -347,7 +348,8 @@ const LAYOUT = (function () {
     }
     document.querySelectorAll("#home-sections .home-section > .section-head").forEach(function (head) {
       head.addEventListener("click", function (event) {
-        if (event.target.closest("button, a, input, select, .drag-handle, .section-toggle, .icon-add, .view-all-link")) {
+        if (!head.contains(event.target)) return;
+        if (event.target.closest('button, a, input, select, [role="button"], .section-actions, .drag-handle, .section-toggle, .icon-add, .view-all-link, .card-toggle, .collapse-btn')) {
           return;
         }
         const section = head.closest(".home-section");
