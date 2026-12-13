@@ -1,73 +1,87 @@
-/* PostHog DESIGN.md tokens: warm cream canvas, olive-charcoal ink, flat hairline cards, PostHog yellow CTA. */
+/* Figma DESIGN.md tokens: monochrome editorial frame, pure white canvas, black ink, pill CTAs, and pastel color blocks. */
 :root {
-  --bg: #eeefe9;
-  --bg-2: #e5e7e0;
+  --bg: #ffffff;
+  --bg-2: #f7f7f5;
   --card: #ffffff;
-  --card-elevated: #fcfcfa;
-  --ink: #23251d;
-  --body: #4d4f46;
-  --muted: #6c6e63;
-  --ash: #9b9c92;
-  --line: #bfc1b7;
-  --line-strong: #9b9c92;
-  --line-soft: #dcdfd2;
-  --accent: #f7a501;
-  --accent-pressed: #dd9001;
-  --accent-active: #b17816;
-  --accent-soft: #fef3d6;
-  --accent-ink: #23251d;
-  --sage: #2c8c66;
-  --sage-soft: #d9eddf;
-  --mark: #f7a501;
-  --link: #1078a3;
-  --info-bg: #dceaf6;
-  --info-ink: #1d4ed8;
-  --danger: #cd4239;
-  --danger-soft: #f7d6d3;
-  --focus-ring: rgba(59, 130, 246, 0.5);
+  --card-elevated: #f7f7f5;
+  --ink: #000000;
+  --body: #141414;
+  --muted: #595959;
+  --ash: #8c8c8c;
+  --line: #e6e6e6;
+  --line-strong: #cccccc;
+  --line-soft: #f1f1f1;
+  --accent: #000000;
+  --accent-pressed: #262626;
+  --accent-active: #000000;
+  --accent-soft: #f1f1f1;
+  --accent-ink: #ffffff;
+  --sage: #1ea64a;
+  --sage-soft: #c8e6cd;
+  --mark: #ff3d8b;
+  --link: #000000;
+  --info-bg: #f1f1f1;
+  --info-ink: #000000;
+  --danger: #d92d20;
+  --danger-soft: #efd4d4;
+  --focus-ring: #000000;
+
+  /* Figma signature pastel color blocks */
+  --block-lime: #dceeb1;
+  --block-lilac: #c5b0f4;
+  --block-cream: #f4ecd6;
+  --block-pink: #efd4d4;
+  --block-mint: #c8e6cd;
+  --block-coral: #f3c9b6;
+  --block-navy: #1f1d3d;
+  --magenta-promo: #ff3d8b;
+
   --shadow-sm: none;
-  --shadow: none;
-  --shadow-lg: 0 8px 24px rgba(35, 37, 29, 0.14);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.14);
   --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 50px;
+  --radius-full: 9999px;
   --tap: 40px;
   --sidebar-w: 240px;
-  --font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, monospace;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
   color-scheme: light;
 }
 
 html[data-theme="dark"] {
-  --bg: #181a14;
-  --bg-2: #23251d;
-  --card: #21231b;
-  --card-elevated: #292b22;
-  --ink: #f4f5f0;
-  --body: #c8cabf;
-  --muted: #9b9c92;
-  --ash: #6c6e63;
-  --line: #3a3d33;
-  --line-strong: #54584a;
-  --line-soft: #2e3028;
-  --accent: #f7a501;
-  --accent-pressed: #dd9001;
-  --accent-active: #b17816;
-  --accent-soft: rgba(247, 165, 1, 0.16);
-  --accent-ink: #23251d;
-  --sage: #4eb88c;
-  --sage-soft: rgba(44, 140, 102, 0.18);
-  --mark: #f7a501;
-  --link: #56b6d8;
-  --info-bg: rgba(44, 132, 224, 0.18);
-  --info-ink: #8cc2f5;
-  --danger: #f07b73;
-  --danger-soft: rgba(205, 66, 57, 0.18);
-  --focus-ring: rgba(96, 165, 250, 0.5);
+  --bg: #000000;
+  --bg-2: #141414;
+  --card: #0c0c0c;
+  --card-elevated: #171717;
+  --ink: #ffffff;
+  --body: #e6e6e6;
+  --muted: #a3a3a3;
+  --ash: #737373;
+  --line: #2a2a2a;
+  --line-strong: #404040;
+  --line-soft: #1c1c1c;
+  --accent: #ffffff;
+  --accent-pressed: #e6e6e6;
+  --accent-active: #ffffff;
+  --accent-soft: #1f1f1f;
+  --accent-ink: #000000;
+  --sage: #34d399;
+  --sage-soft: rgba(30, 166, 74, 0.2);
+  --mark: #ff3d8b;
+  --link: #ffffff;
+  --info-bg: #1f1f1f;
+  --info-ink: #ffffff;
+  --danger: #f97066;
+  --danger-soft: rgba(217, 45, 32, 0.2);
+  --focus-ring: #ffffff;
   --shadow-sm: none;
-  --shadow: none;
-  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.45);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.65);
   color-scheme: dark;
 }
 
@@ -80,15 +94,17 @@ html, body {
   color: var(--body);
   font-family: var(--font);
   font-size: 16px;
-  line-height: 1.5;
+  font-weight: 400;
+  line-height: 1.43;
+  font-feature-settings: "kern" 1;
   -webkit-font-smoothing: antialiased;
 }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 h1, h2, h3, p { margin: 0; }
-h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.6px; line-height: 1.33; color: var(--ink); }
-h2 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.3px; line-height: 1.4; color: var(--ink); }
-h3 { font-size: 1rem; font-weight: 600; line-height: 1.5; color: var(--ink); }
+h1 { font-size: 1.55rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.25; color: var(--ink); }
+h2 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.35; color: var(--ink); }
+h3 { font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.4; color: var(--ink); }
 
 :focus-visible {
   outline: 2px solid var(--focus-ring);

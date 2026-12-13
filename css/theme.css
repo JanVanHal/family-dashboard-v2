@@ -38,9 +38,9 @@
 }
 .palette-swatch span { flex: 1; display: block; }
 
-.palette-choice[data-palette-choice="terracotta"] .palette-swatch span:nth-child(1) { background: #eeefe9; }
-.palette-choice[data-palette-choice="terracotta"] .palette-swatch span:nth-child(2) { background: #ffffff; }
-.palette-choice[data-palette-choice="terracotta"] .palette-swatch span:nth-child(3) { background: #f7a501; }
+.palette-choice[data-palette-choice="terracotta"] .palette-swatch span:nth-child(1) { background: #ffffff; }
+.palette-choice[data-palette-choice="terracotta"] .palette-swatch span:nth-child(2) { background: #dceeb1; }
+.palette-choice[data-palette-choice="terracotta"] .palette-swatch span:nth-child(3) { background: #000000; }
 .palette-choice[data-palette-choice="ocean"] .palette-swatch span:nth-child(1) { background: #e8f1f6; }
 .palette-choice[data-palette-choice="ocean"] .palette-swatch span:nth-child(2) { background: #f5fafc; }
 .palette-choice[data-palette-choice="ocean"] .palette-swatch span:nth-child(3) { background: #0c5f8f; }

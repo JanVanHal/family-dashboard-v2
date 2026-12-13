@@ -1,10 +1,10 @@
-/* PostHog-inspired layout: flat cream canvas, 240px sidebar rail, responsive Bento grid. */
+/* Figma DESIGN.md layout: clean monochrome chrome, 240px sidebar, responsive Bento grid. */
 #app {
-  max-width: 1440px;
+  max-width: 1360px;
   margin: 0 auto;
   padding: 16px 16px 88px;
   display: grid;
-  gap: 16px;
+  gap: 20px;
 }
 
 .topbar {
@@ -13,16 +13,16 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  padding-bottom: 12px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
 }
 
-.brand { display: flex; align-items: center; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 12px; }
 .brand-mark {
   width: 40px;
   height: 40px;
   border-radius: var(--radius);
-  background: var(--card);
+  background: var(--bg-2);
   border: 1px solid var(--line);
   display: grid;
   place-items: center;
@@ -61,21 +61,20 @@
   gap: 2px;
   padding: 6px 4px;
   min-height: 48px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
   border: 1px solid transparent;
   background: transparent;
   font-size: 12px;
-  font-weight: 600;
-  color: var(--body);
+  font-weight: 500;
+  color: var(--muted);
   cursor: pointer;
 }
 
 .nav-mobile .nav-btn svg { width: 19px; height: 19px; }
 .nav-mobile .nav-btn.is-active {
-  background: var(--card);
-  border-color: var(--line);
-  color: var(--ink);
-  font-weight: 700;
+  background: var(--ink);
+  color: var(--accent-ink);
+  font-weight: 600;
 }
 
 /* Desktop sidebar rail */
@@ -83,7 +82,7 @@
 
 .shell-body {
   display: grid;
-  gap: 16px;
+  gap: 20px;
   min-width: 0;
 }
 
@@ -91,7 +90,7 @@
 
 .view:not([hidden]) {
   display: grid;
-  gap: 16px;
+  gap: 20px;
   animation: viewFade 140ms ease-out;
 }
 
@@ -103,7 +102,7 @@
 /* Home Bento grid */
 .home-sections {
   display: grid;
-  gap: 16px;
+  gap: 20px;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
 }
@@ -119,13 +118,13 @@
 
 @media (min-width: 960px) {
   #app {
-    padding: 20px 24px 32px;
+    padding: 24px 32px 48px;
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
     align-items: start;
-    gap: 24px;
+    gap: 32px;
   }
   #app.is-sidebar-collapsed {
-    grid-template-columns: 68px minmax(0, 1fr);
+    grid-template-columns: 72px minmax(0, 1fr);
   }
   #app.is-sidebar-collapsed .sidebar-label,
   #app.is-sidebar-collapsed .sidebar-brand-text {
@@ -141,23 +140,23 @@
     flex-direction: column;
     gap: 4px;
     position: sticky;
-    top: 20px;
+    top: 24px;
     background: var(--bg);
     border-right: 1px solid var(--line);
-    padding: 4px 12px 12px 0;
+    padding: 4px 16px 16px 0;
   }
   .sidebar-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 4px 0 12px;
+    padding: 4px 0 14px;
     border-bottom: 1px solid var(--line);
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
   .sidebar-nav {
     display: grid;
-    gap: 2px;
+    gap: 4px;
   }
   .sidebar-btn {
     display: flex;
@@ -165,25 +164,25 @@
     gap: 10px;
     width: 100%;
     min-height: 40px;
-    padding: 8px 12px;
-    border-radius: var(--radius);
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
     border: 1px solid transparent;
     background: transparent;
-    color: var(--body);
-    font-weight: 600;
+    color: var(--muted);
+    font-weight: 500;
     font-size: 14px;
     cursor: pointer;
     text-align: left;
+    transition: background 120ms ease, color 120ms ease;
   }
   .sidebar-btn:hover {
     background: var(--bg-2);
     color: var(--ink);
   }
   .sidebar-btn.is-active {
-    background: var(--card);
-    border-color: var(--line);
-    color: var(--ink);
-    font-weight: 700;
+    background: var(--ink);
+    color: var(--accent-ink);
+    font-weight: 600;
   }
   .sidebar-btn svg { width: 18px; height: 18px; flex: none; }
 }

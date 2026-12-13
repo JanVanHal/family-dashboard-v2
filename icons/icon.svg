@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
-  <rect width="192" height="192" rx="28" fill="#eeefe9"/>
-  <rect x="8" y="8" width="176" height="176" rx="22" fill="none" stroke="#23251d" stroke-width="6"/>
-  <!-- Playful PostHog-inspired hedgehog mascot -->
-  <path d="M44 120c0-32 24-58 54-58 22 0 42 14 48 34l10 8-8 10c2 8-2 18-12 20H54c-6 0-10-6-10-14z" fill="#f7a501" stroke="#23251d" stroke-width="6" stroke-linejoin="round"/>
-  <path d="M106 72c18 0 34 14 38 32-12 6-26 6-38 2-6-10-6-24 0-34z" fill="#fcfcfa" stroke="#23251d" stroke-width="5" stroke-linejoin="round"/>
-  <circle cx="126" cy="92" r="4.5" fill="#23251d"/>
-  <circle cx="148" cy="104" r="5" fill="#23251d"/>
-  <path d="M56 76l-10-10M72 66l-6-13M90 62l0-14" stroke="#23251d" stroke-width="6" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#ffffff" stroke="#e6e6e6" stroke-width="2"/>
+  <g fill="none" stroke="#000000" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M23 13h9v13h-9a6.5 6.5 0 0 1 0-13z" fill="#f3c9b6"/>
+    <path d="M32 13h9a6.5 6.5 0 0 1 0 13h-9V13z" fill="#ff3d8b"/>
+    <path d="M23 26h9v13h-9a6.5 6.5 0 0 1 0-13z" fill="#c5b0f4"/>
+    <circle cx="38.5" cy="32.5" r="6.5" fill="#dceeb1"/>
+    <path d="M23 39h9v6.5a6.5 6.5 0 1 1-9-6.5z" fill="#c8e6cd"/>
+  </g>
 </svg>
