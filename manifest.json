@@ -1,6 +1,6 @@
 {
-  "name": "Family Home",
-  "short_name": "Family Home",
+  "name": "Dashboard",
+  "short_name": "Dashboard",
   "description": "Warm Bento family dashboard for calendar, chores, to-dos, meals, and weather.",
   "start_url": "./",
   "display": "standalone",

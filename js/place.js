@@ -114,8 +114,6 @@ const PLACE = (function () {
   }
 
   function paintChrome() {
-    const place = document.getElementById("brand-place");
-    if (place) place.textContent = state.name;
     const clock = document.getElementById("clock-zone");
     if (clock) clock.textContent = zoneLabel();
     const label = zoneLabel();

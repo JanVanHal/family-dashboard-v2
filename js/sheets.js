@@ -56,7 +56,7 @@ const SHEETS = (function () {
         ["t_2", "Pack school sports bag", "m_sam", "no"]
       ],
       messages: [
-        ["msg_1", "Jan", "Welcome to the local Family Home! Everything saves right in your browser.", nowIso]
+        ["msg_1", "Jan", "Welcome to your local Dashboard! Everything saves right in your browser.", nowIso]
       ],
       meals: [
         ["ml_1", "mon", "dinner", "Pad Kra Pao & rice"],
@@ -193,9 +193,14 @@ const SHEETS = (function () {
   }
 
   function exportData() {
+    let dashboardName = "";
+    try {
+      dashboardName = localStorage.getItem("family-dashboard-name") || "";
+    } catch (err) { /* ignore */ }
     return JSON.stringify({
       version: 2,
       exportedAt: new Date().toISOString(),
+      dashboardName: dashboardName,
       data: loadDb()
     }, null, 2);
   }
@@ -209,6 +214,13 @@ const SHEETS = (function () {
       next[tab] = Array.isArray(payload[tab]) ? payload[tab] : [];
     });
     saveDb(next);
+    if (parsed && typeof parsed.dashboardName === "string") {
+      try {
+        const clean = parsed.dashboardName.trim();
+        if (clean) localStorage.setItem("family-dashboard-name", clean);
+        else localStorage.removeItem("family-dashboard-name");
+      } catch (err) { /* ignore */ }
+    }
     return next;
   }
 

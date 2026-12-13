@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f7a501">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>Family Home</title>
+  <title>Dashboard</title>
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,6 +23,10 @@
         document.documentElement.setAttribute("data-theme", mode);
         if (palette === "terracotta" || palette === "ocean" || palette === "forest" || palette === "lavender") {
           document.documentElement.setAttribute("data-palette", palette);
+        }
+        var savedName = localStorage.getItem("family-dashboard-name");
+        if (savedName && savedName.trim()) {
+          document.title = savedName.trim();
         }
       } catch (err) {
         /* storage blocked; terracotta light stays the default */
@@ -47,8 +51,7 @@
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c0-4 3-7 7-7 3 0 5.5 1.8 6.5 4.2l1.5 1-1 1.3c.2 1.1-.5 2.5-1.8 2.5H5.5C4.6 17 4 16.1 4 15z" fill="#f7a501"/><circle cx="15.5" cy="12.5" r="0.9" fill="currentColor"/><path d="M6.5 9.5L5 8M9 8.2L8.2 6.5M11.5 8V6.2"/></svg>
           </span>
           <div class="sidebar-brand-text">
-            <p class="brand-kicker" id="sidebar-place">Chiang Rai</p>
-            <strong>Family Home</strong>
+            <strong id="sidebar-brand-title">Dashboard</strong>
           </div>
         </div>
         <button type="button" id="sidebar-collapse" class="icon-btn" aria-label="Collapse sidebar" title="Collapse sidebar">
@@ -98,8 +101,7 @@
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c0-4 3-7 7-7 3 0 5.5 1.8 6.5 4.2l1.5 1-1 1.3c.2 1.1-.5 2.5-1.8 2.5H5.5C4.6 17 4 16.1 4 15z" fill="#f7a501"/><circle cx="15.5" cy="12.5" r="0.9" fill="currentColor"/><path d="M6.5 9.5L5 8M9 8.2L8.2 6.5M11.5 8V6.2"/></svg>
           </span>
           <div>
-            <p id="brand-place" class="brand-kicker">Chiang Rai</p>
-            <h1>Family Home</h1>
+            <h1 id="brand-title">Dashboard</h1>
           </div>
         </div>
         <div class="top-actions">
@@ -495,6 +497,19 @@
         </section>
 
         <section id="view-settings" class="view" hidden>
+          <article class="card">
+            <h2>Dashboard name</h2>
+            <p class="muted">Shown in the header, sidebar, and browser tab. Saved in this browser.</p>
+            <form id="dashboard-name-form" class="place-form">
+              <label>Name
+                <input id="dashboard-name-input" type="text" maxlength="48" placeholder="Dashboard" autocomplete="off">
+              </label>
+              <div class="setup-actions">
+                <button type="submit" class="btn primary">Save name</button>
+                <button type="button" id="dashboard-name-reset" class="btn">Reset</button>
+              </div>
+            </form>
+          </article>
           <article class="card">
             <h2>Local backup &amp; data</h2>
             <p class="muted">Everything is saved in this browser's localStorage. Export a JSON backup anytime or import one on another device.</p>
