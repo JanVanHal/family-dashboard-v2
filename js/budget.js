@@ -2,6 +2,12 @@
 const BUDGET = (function () {
   const TAB = "budget";
   const FAV_LIST = "budget";
+  const CAT_KEY = "family-dashboard-budget-categories";
+  const ADD_CAT_VAL = "__add__";
+  const DEFAULT_CATEGORIES = [
+    "Housing", "Utilities", "Groceries", "Transport", "School",
+    "Health", "Dining", "Entertainment", "Subscriptions", "Other"
+  ];
   let items = [];
   let activeMonth = "";
 
@@ -63,12 +69,14 @@ const BUDGET = (function () {
   function showCached() {
     const cached = CACHE.get(TAB);
     items = Array.isArray(cached) ? cached.map(mapRow).filter(function (r) { return r.id && r.title; }) : [];
+    fillCategories();
     render();
   }
 
   function applyRows(data) {
     items = (data || []).map(mapRow).filter(function (r) { return r.id && r.title; });
     CACHE.set(TAB, items);
+    fillCategories();
     render();
   }
 
@@ -96,6 +104,91 @@ const BUDGET = (function () {
     });
     if (prev && list.some(function (m) { return m.id === prev; })) select.value = prev;
     else select.value = "";
+  }
+
+  function readCustomCategories() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CAT_KEY) || "[]");
+      if (!Array.isArray(raw)) return [];
+      return raw.map(function (c) { return String(c || "").trim().slice(0, 40); }).filter(Boolean);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeCustomCategories(list) {
+    try { localStorage.setItem(CAT_KEY, JSON.stringify(list)); } catch (e) {}
+    if (window.SYNC) SYNC.touchField("budgetCategories");
+  }
+
+  function allCategories() {
+    const out = [];
+    const seen = {};
+    const push = function (name) {
+      const clean = String(name || "").trim().slice(0, 40);
+      if (!clean) return;
+      const key = clean.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(clean);
+    };
+    DEFAULT_CATEGORIES.forEach(push);
+    readCustomCategories().forEach(push);
+    items.forEach(function (it) { push(it.category); });
+    if (typeof FAVOURITES !== "undefined" && FAVOURITES.forList) {
+      FAVOURITES.forList(FAV_LIST).forEach(function (raw) {
+        push(parseFav(raw).category);
+      });
+    }
+    return out;
+  }
+
+  function fillCategories(selectedValue) {
+    const select = document.getElementById("budget-category");
+    if (!select) return;
+    const prev = selectedValue !== undefined ? selectedValue : select.value;
+    const cats = allCategories();
+    select.replaceChildren();
+
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = "Category (optional)";
+    select.append(none);
+
+    cats.forEach(function (cat) {
+      const opt = document.createElement("option");
+      opt.value = cat;
+      opt.textContent = cat;
+      select.append(opt);
+    });
+
+    const addOpt = document.createElement("option");
+    addOpt.value = ADD_CAT_VAL;
+    addOpt.textContent = "+ Add category…";
+    select.append(addOpt);
+
+    if (prev && prev !== ADD_CAT_VAL && cats.indexOf(prev) !== -1) {
+      select.value = prev;
+    } else {
+      select.value = "";
+    }
+  }
+
+  function addCustomCategory(name) {
+    const clean = String(name || "").trim().slice(0, 40);
+    if (!clean) return "";
+    const existing = allCategories().find(function (c) {
+      return c.toLowerCase() === clean.toLowerCase();
+    });
+    if (existing) {
+      fillCategories(existing);
+      return existing;
+    }
+    const custom = readCustomCategories();
+    custom.push(clean);
+    writeCustomCategories(custom);
+    fillCategories(clean);
+    return clean;
   }
 
   function encodeFav(item) {
@@ -267,11 +360,57 @@ const BUDGET = (function () {
   function bind() {
     ensureMonth();
     fillPeople();
+    fillCategories();
 
     const prev = document.getElementById("budget-prev");
     const next = document.getElementById("budget-next");
     const today = document.getElementById("budget-today");
     const form = document.getElementById("budget-form");
+    const catSelect = document.getElementById("budget-category");
+    const catAddBar = document.getElementById("budget-cat-add");
+    const catNewInput = document.getElementById("budget-cat-new");
+    const catSaveBtn = document.getElementById("budget-cat-save");
+    const catCancelBtn = document.getElementById("budget-cat-cancel");
+
+    const closeAddBar = function (resetSelect) {
+      if (catAddBar) catAddBar.hidden = true;
+      if (catNewInput) catNewInput.value = "";
+      if (resetSelect && catSelect && catSelect.value === ADD_CAT_VAL) catSelect.value = "";
+    };
+
+    const commitNewCategory = function () {
+      const val = catNewInput ? catNewInput.value : "";
+      const added = addCustomCategory(val);
+      closeAddBar(!added);
+      if (added && catSelect) catSelect.value = added;
+    };
+
+    if (catSelect) {
+      catSelect.addEventListener("change", function () {
+        if (catSelect.value === ADD_CAT_VAL) {
+          if (catAddBar) catAddBar.hidden = false;
+          if (catNewInput) {
+            catNewInput.value = "";
+            catNewInput.focus();
+          }
+        } else {
+          closeAddBar(false);
+        }
+      });
+    }
+    if (catSaveBtn) catSaveBtn.addEventListener("click", commitNewCategory);
+    if (catCancelBtn) catCancelBtn.addEventListener("click", function () { closeAddBar(true); });
+    if (catNewInput) {
+      catNewInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commitNewCategory();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          closeAddBar(true);
+        }
+      });
+    }
 
     if (prev) prev.addEventListener("click", function () { shiftMonth(-1); });
     if (next) next.addEventListener("click", function () { shiftMonth(1); });
@@ -284,20 +423,22 @@ const BUDGET = (function () {
         const amtEl = document.getElementById("budget-amount");
         const whoEl = document.getElementById("budget-who");
         const catEl = document.getElementById("budget-category");
+        const chosenCat = catEl && catEl.value !== ADD_CAT_VAL ? catEl.value : "";
         addExpense(
           titleEl ? titleEl.value : "",
           amtEl ? amtEl.value : 0,
           whoEl ? whoEl.value : "",
-          catEl ? catEl.value : ""
+          chosenCat
         ).then(function () {
           if (titleEl) titleEl.value = "";
           if (amtEl) amtEl.value = "";
           if (catEl) catEl.value = "";
+          closeAddBar(false);
         });
       });
     }
 
-    document.addEventListener("family-data", function () { fillPeople(); render(); });
+    document.addEventListener("family-data", function () { fillPeople(); fillCategories(); render(); });
     document.addEventListener("member-filter-changed", render);
     document.addEventListener("place-changed", render);
   }
@@ -308,6 +449,7 @@ const BUDGET = (function () {
     render: render,
     showCached: showCached,
     applyRows: applyRows,
+    fillCategories: fillCategories,
     failLoad: function () {}
   };
 })();

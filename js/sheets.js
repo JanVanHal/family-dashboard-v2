@@ -254,10 +254,13 @@ const SHEETS = (function () {
     let dashboardName = "";
     let place = null;
     let layout = null;
+    let budgetCategories = [];
     try {
       dashboardName = localStorage.getItem("family-dashboard-name") || "";
       place = JSON.parse(localStorage.getItem("family-dashboard-place") || "null");
       layout = JSON.parse(localStorage.getItem("family-dashboard-home-layout") || "null");
+      const rawCats = JSON.parse(localStorage.getItem("family-dashboard-budget-categories") || "[]");
+      if (Array.isArray(rawCats)) budgetCategories = rawCats;
     } catch (err) { /* ignore */ }
     return JSON.stringify({
       version: 2,
@@ -265,6 +268,7 @@ const SHEETS = (function () {
       dashboardName: dashboardName,
       place: place,
       layout: layout,
+      budgetCategories: budgetCategories,
       data: loadDb()
     }, null, 2);
   }
@@ -290,6 +294,12 @@ const SHEETS = (function () {
     }
     if (parsed && parsed.layout && typeof parsed.layout === "object") {
       try { localStorage.setItem("family-dashboard-home-layout", JSON.stringify(parsed.layout)); } catch (err) { /* ignore */ }
+    }
+    if (parsed && Array.isArray(parsed.budgetCategories)) {
+      const cleanCats = parsed.budgetCategories
+        .map(function (c) { return String(c || "").trim().slice(0, 40); })
+        .filter(Boolean);
+      try { localStorage.setItem("family-dashboard-budget-categories", JSON.stringify(cleanCats)); } catch (err) { /* ignore */ }
     }
     return next;
   }

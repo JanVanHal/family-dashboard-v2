@@ -93,21 +93,32 @@ const SYNC = (function () {
     let dashboardName = "";
     let place = null;
     let palette = "terracotta";
-    let theme = "light";
     let layout = null;
+    let budgetCategories = [];
     try { dashboardName = localStorage.getItem("family-dashboard-name") || ""; } catch (e) {}
     try { place = JSON.parse(localStorage.getItem("family-dashboard-place") || "null"); } catch (e) {}
     try { palette = localStorage.getItem("family-dashboard-palette") || "terracotta"; } catch (e) {}
-    try { theme = localStorage.getItem("family-dashboard-theme") || "light"; } catch (e) {}
     try { layout = JSON.parse(localStorage.getItem("family-dashboard-home-layout") || "null"); } catch (e) {}
-    return { dashboardName: dashboardName, place: place, palette: palette, theme: theme, layout: layout };
+    try {
+      const rawCats = JSON.parse(localStorage.getItem("family-dashboard-budget-categories") || "[]");
+      if (Array.isArray(rawCats)) budgetCategories = rawCats;
+    } catch (e) {}
+    return {
+      dashboardName: dashboardName,
+      place: place,
+      palette: palette,
+      layout: layout,
+      budgetCategories: budgetCategories
+    };
   }
 
   function buildPayload() {
     const tables = typeof SHEETS !== "undefined" && SHEETS.exportSyncTables ? SHEETS.exportSyncTables() : {};
     const scalars = readLocalScalars();
     const meta = readMeta();
-    return Object.assign({}, tables, scalars, { _fieldTs: meta.fieldTs || {} });
+    const fieldTs = Object.assign({}, meta.fieldTs || {});
+    delete fieldTs.theme;
+    return Object.assign({}, tables, scalars, { _fieldTs: fieldTs });
   }
 
   function applyRemoteScalars(data, forceAccept) {
@@ -148,10 +159,13 @@ const SYNC = (function () {
       localTs.palette = Number(remoteTs.palette) || Date.now();
     }
 
-    if (typeof data.theme === "string" && shouldTake("theme")) {
-      try { localStorage.setItem("family-dashboard-theme", data.theme); } catch (e) {}
-      if (typeof THEME !== "undefined" && THEME.applyMode) THEME.applyMode(data.theme);
-      localTs.theme = Number(remoteTs.theme) || Date.now();
+    if (Array.isArray(data.budgetCategories) && shouldTake("budgetCategories")) {
+      const cleanCats = data.budgetCategories
+        .map(function (c) { return String(c || "").trim().slice(0, 40); })
+        .filter(Boolean);
+      try { localStorage.setItem("family-dashboard-budget-categories", JSON.stringify(cleanCats)); } catch (e) {}
+      if (typeof BUDGET !== "undefined" && BUDGET.fillCategories) BUDGET.fillCategories();
+      localTs.budgetCategories = Number(remoteTs.budgetCategories) || Date.now();
     }
 
     if (data.layout && typeof data.layout === "object" && shouldTake("layout")) {

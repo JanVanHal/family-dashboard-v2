@@ -528,9 +528,14 @@
             <input id="budget-title" type="text" maxlength="100" placeholder="Expense (e.g. Rent, Electricity)" autocomplete="off" required>
             <input id="budget-amount" type="number" step="0.01" min="0" placeholder="Amount" required>
             <select id="budget-who" aria-label="Who"></select>
-            <input id="budget-category" type="text" maxlength="40" placeholder="Category (optional)" autocomplete="off">
+            <select id="budget-category" aria-label="Category"></select>
             <button type="submit" class="btn primary">Add</button>
           </form>
+          <div id="budget-cat-add" class="composer" hidden style="margin-top:8px;">
+            <input id="budget-cat-new" type="text" maxlength="40" placeholder="New category name" autocomplete="off">
+            <button type="button" id="budget-cat-save" class="btn primary sm">Save category</button>
+            <button type="button" id="budget-cat-cancel" class="btn ghost sm">Cancel</button>
+          </div>
           <p class="fav-label">Favourites <span class="muted">(tap to add to this month)</span></p>
           <div id="budget-favs" class="chips" role="group" aria-label="Budget favourites"></div>
           <ul id="budget-list" class="list"></ul>

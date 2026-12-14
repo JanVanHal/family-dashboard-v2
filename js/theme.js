@@ -56,7 +56,6 @@ const THEME = (function () {
         const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
         write(MODE_KEY, next);
         applyMode(next);
-        if (window.SYNC) SYNC.touchField("theme");
       });
     }
     document.querySelectorAll("[data-palette-choice]").forEach(function (button) {
