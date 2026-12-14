@@ -280,35 +280,65 @@ const SHOPPING = (function () {
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
   }
 
-  async function sharePng() {
-    try {
-      const result = await renderPngBlob();
-      const file = typeof File !== "undefined"
-        ? new File([result.blob], result.filename, { type: "image/png" })
-        : null;
-      if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: "Shopping List" });
-          return result;
-        } catch (err) {
-          if (err && err.name === "AbortError") return result;
+  let bound = false;
+  let sharingPromise = null;
+
+  function setShareButtonsDisabled(disabled) {
+    ["shop-share-png", "home-share-shop"].forEach(function (id) {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = Boolean(disabled);
+    });
+  }
+
+  function sharePng() {
+    if (sharingPromise) return sharingPromise;
+    setShareButtonsDisabled(true);
+    sharingPromise = (async function () {
+      try {
+        const result = await renderPngBlob();
+        const file = typeof File !== "undefined"
+          ? new File([result.blob], result.filename, { type: "image/png" })
+          : null;
+        if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file], title: "Shopping List" });
+            return result;
+          } catch (err) {
+            if (err && err.name === "AbortError") return result;
+          }
         }
+        downloadBlob(result.blob, result.filename);
+        if (typeof UI !== "undefined") UI.toast("Saved " + result.filename, "success");
+        return result;
+      } catch (err) {
+        if (typeof UI !== "undefined") UI.toast((err && err.message) || "Could not export PNG.", "error");
+        return null;
+      } finally {
+        sharingPromise = null;
+        setShareButtonsDisabled(false);
       }
-      downloadBlob(result.blob, result.filename);
-      if (typeof UI !== "undefined") UI.toast("Saved " + result.filename, "success");
-      return result;
-    } catch (err) {
-      if (typeof UI !== "undefined") UI.toast((err && err.message) || "Could not export PNG.", "error");
-      return null;
-    }
+    })();
+    return sharingPromise;
   }
 
   function bind() {
+    if (bound) return;
+    bound = true;
     base.bind();
     const shopBtn = document.getElementById("shop-share-png");
     const homeBtn = document.getElementById("home-share-shop");
-    if (shopBtn) shopBtn.addEventListener("click", function () { sharePng(); });
-    if (homeBtn) homeBtn.addEventListener("click", function () { sharePng(); });
+    if (shopBtn) {
+      shopBtn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        sharePng();
+      });
+    }
+    if (homeBtn) {
+      homeBtn.addEventListener("click", function (event) {
+        event.stopPropagation();
+        sharePng();
+      });
+    }
   }
 
   return Object.assign({}, base, {
