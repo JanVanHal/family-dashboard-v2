@@ -174,7 +174,7 @@ const CALENDAR = (function () {
     const events = googleEvents.filter(function (event) { return !event.family; }).concat(family);
     events.sort(function (a, b) {
       const rank = function (event) { return event.time ? "1" + event.time : "0"; };
-      return rank(a).localeCompare(rank(b)) || a.title.localeCompare(b.title);
+      return (a.iso || "").localeCompare(b.iso || "") || rank(a).localeCompare(rank(b)) || a.title.localeCompare(b.title);
     });
     return events;
   }
@@ -381,6 +381,10 @@ const CALENDAR = (function () {
     return { events: withFamily([], iso, end), error: "" };
   }
 
+  async function eventsForRange(startIso, endIso) {
+    return { events: withFamily([], startIso, endIso), error: "" };
+  }
+
   function reset() {
     viewEvents = [];
     googleView = [];
@@ -464,6 +468,7 @@ const CALENDAR = (function () {
     warm: warm,
     showCached: showCached,
     eventsForDay: eventsForDay,
+    eventsForRange: eventsForRange,
     reset: reset,
     focusIso: function () { return anchor; }
   };

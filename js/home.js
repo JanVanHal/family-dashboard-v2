@@ -16,7 +16,7 @@ const HOME = (function () {
     rows.forEach(function (row) { list.append(row); });
   }
 
-  function eventRow(event) {
+  function eventRow(event, showDate) {
     const colour = event.family ? event.colour : MEMBERS.colourFor(event.calendarId, event.colour);
     const item = document.createElement("li");
     const swatch = document.createElement("span");
@@ -28,10 +28,11 @@ const HOME = (function () {
     title.textContent = event.title;
     const meta = document.createElement("div");
     meta.className = "item-meta";
+    const prefix = showDate && event.iso ? TIME.dayLabel(event.iso) + " · " : "";
     const when = event.time ? event.time + " " + TIME.zoneLabel() : "All day";
     const member = event.memberId ? MEMBERS.byId(event.memberId) : null;
     const name = member ? MEMBERS.named(member) : (event.memberName || "");
-    meta.textContent = name ? when + " · " + name : when;
+    meta.textContent = prefix + (name ? when + " · " + name : when);
     body.append(title, meta);
     item.append(swatch, body);
     if (event.family) {
@@ -56,22 +57,28 @@ const HOME = (function () {
     el.textContent = message || "";
   }
 
-  async function paintOne(iso, listId, errorId, badgeId, emptyText, failText) {
+  async function paintRange(startIso, endIso, showDate, listId, errorId, badgeId, emptyText, failText) {
     try {
-      const result = await CALENDAR.eventsForDay(iso);
+      const result = endIso
+        ? await CALENDAR.eventsForRange(startIso, endIso)
+        : await CALENDAR.eventsForDay(startIso);
       let events = result && result.events ? result.events : [];
       const filterId = typeof UI !== "undefined" ? UI.getMemberFilter() : "";
       if (filterId) {
         events = events.filter(function (ev) { return !ev.memberId || ev.memberId === filterId; });
       }
       if (typeof UI !== "undefined" && badgeId) UI.setBadge(badgeId, events.length);
-      fill(listId, emptyText, events.map(eventRow));
+      fill(listId, emptyText, events.map(function (ev) { return eventRow(ev, showDate); }));
       setListError(errorId, result && result.error ? result.error + " Local events are still shown." : "");
       return false;
     } catch (err) {
-      const local = EVENTS.onDay(iso);
+      let local = endIso ? EVENTS.inRange(startIso, endIso) : EVENTS.onDay(startIso);
+      const filterId = typeof UI !== "undefined" ? UI.getMemberFilter() : "";
+      if (filterId) {
+        local = local.filter(function (ev) { return !ev.memberId || ev.memberId === filterId; });
+      }
       if (typeof UI !== "undefined" && badgeId) UI.setBadge(badgeId, local.length);
-      fill(listId, local.length ? "" : emptyText, local.map(eventRow));
+      fill(listId, local.length ? "" : emptyText, local.map(function (ev) { return eventRow(ev, showDate); }));
       setListError(errorId, err.message || failText);
       if (err.code === 401) {
         document.dispatchEvent(new CustomEvent("auth-expired"));
@@ -82,10 +89,11 @@ const HOME = (function () {
   }
 
   async function paintEvents(iso) {
-    const expired = await paintOne(iso, "today-events", "today-events-error", "badge-today", "No events today.", "Could not load today's events.");
+    const expired = await paintRange(iso, "", false, "today-events", "today-events-error", "badge-today", "No events today.", "Could not load today's events.");
     if (expired) return;
     const next = TIME.addDays(iso, 1);
-    await paintOne(next, "tomorrow-events", "tomorrow-events-error", "badge-tomorrow", "No events tomorrow.", "Could not load tomorrow's events.");
+    const end = TIME.addDays(iso, 6);
+    await paintRange(next, end, true, "tomorrow-events", "tomorrow-events-error", "badge-tomorrow", "No events in the next 5 days.", "Could not load upcoming events.");
   }
 
   function paintClock() {
@@ -142,7 +150,7 @@ const HOME = (function () {
         shownIso = iso;
         refresh(iso).catch(function (err) {
           setListError("today-events-error", err.message || "Could not refresh today.");
-          setListError("tomorrow-events-error", err.message || "Could not refresh tomorrow.");
+          setListError("tomorrow-events-error", err.message || "Could not refresh upcoming events.");
         });
       }
     }, 1000);
@@ -223,7 +231,7 @@ const HOME = (function () {
       shownIso = iso;
       refresh(iso).catch(function (err) {
         setListError("today-events-error", err.message || "Could not refresh today.");
-        setListError("tomorrow-events-error", err.message || "Could not refresh tomorrow.");
+        setListError("tomorrow-events-error", err.message || "Could not refresh upcoming events.");
       });
     });
   }
