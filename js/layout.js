@@ -5,12 +5,12 @@ const LAYOUT = (function () {
   const CLOCKS = ["clock-local", "clock-amsterdam"];
   const CARD_COLORS = [
     { id: "default", label: "Default", hex: "#ffffff" },
-    { id: "sand", label: "Sand", hex: "#f6efe6" },
-    { id: "blush", label: "Blush", hex: "#faece8" },
-    { id: "sage", label: "Sage", hex: "#eaf2ec" },
-    { id: "sky", label: "Sky", hex: "#e9f1f8" },
-    { id: "lavender", label: "Lavender", hex: "#f0ecf8" },
-    { id: "butter", label: "Butter", hex: "#faf3dc" }
+    { id: "sand", label: "Cream", hex: "#f4ecd6" },
+    { id: "blush", label: "Pink", hex: "#efd4d4" },
+    { id: "sage", label: "Mint", hex: "#c8e6cd" },
+    { id: "butter", label: "Lime", hex: "#dceeb1" },
+    { id: "lavender", label: "Lilac", hex: "#c5b0f4" },
+    { id: "coral", label: "Coral", hex: "#f3c9b6" }
   ];
 
   let drag = null;
