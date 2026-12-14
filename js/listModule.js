@@ -465,7 +465,8 @@ const LIST_MODULE = (function () {
       showCached: showCached,
       applyRows: applyRows,
       failLoad: failLoad,
-      addQuick: addQuick
+      addQuick: addQuick,
+      getItems: sorted
     };
   }
 
