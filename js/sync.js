@@ -13,6 +13,17 @@ const SYNC = (function () {
   let dirty = false;
   let forcePullFirst = false;
   let currentState = "ok";
+  let pendingInviteServer = "";
+  let inviteAlreadyConfiguredNotice = false;
+
+  function isValidHttpsUrl(raw) {
+    try {
+      const u = new URL(String(raw || "").trim());
+      return u.protocol === "https:" && Boolean(u.hostname);
+    } catch (err) {
+      return false;
+    }
+  }
 
   function getCode() {
     try {
@@ -295,6 +306,7 @@ const SYNC = (function () {
       const params = new URLSearchParams(window.location.search);
       const code = (params.get("sync") || "").trim();
       const server = (params.get("server") || "").trim().replace(/\/+$/, "");
+      const syncServer = (params.get("syncServer") || "").trim().replace(/\/+$/, "");
       let changed = false;
       if (/^https?:\/\//i.test(server)) {
         setUrl(server);
@@ -308,6 +320,17 @@ const SYNC = (function () {
         writeMeta(meta);
         forcePullFirst = true;
         params.delete("sync");
+        changed = true;
+      }
+      if (params.has("syncServer")) {
+        if (isValidHttpsUrl(syncServer)) {
+          if (isEnabled()) {
+            inviteAlreadyConfiguredNotice = true;
+          } else {
+            pendingInviteServer = syncServer;
+          }
+        }
+        params.delete("syncServer");
         changed = true;
       }
       if (changed) {
@@ -342,6 +365,47 @@ const SYNC = (function () {
     const urlInput = document.getElementById("sync-url-input");
     const discBtn = document.getElementById("sync-disconnect");
     const copyBtn = document.getElementById("sync-copy-link");
+    const inviteBanner = document.getElementById("sync-invite-banner");
+    const inviteAccept = document.getElementById("sync-invite-accept");
+    const inviteDismiss = document.getElementById("sync-invite-dismiss");
+
+    if (pendingInviteServer && !isEnabled()) {
+      if (urlInput && !urlInput.value) urlInput.value = pendingInviteServer;
+      if (inviteBanner) inviteBanner.hidden = false;
+    } else if (inviteAlreadyConfiguredNotice) {
+      paintSettingsStatus("Family Sync is already configured on this device. Your existing connection was kept.");
+      inviteAlreadyConfiguredNotice = false;
+    }
+
+    if (inviteAccept) {
+      inviteAccept.addEventListener("click", function () {
+        if (!isValidHttpsUrl(pendingInviteServer) || isEnabled()) {
+          if (inviteBanner) inviteBanner.hidden = true;
+          pendingInviteServer = "";
+          return;
+        }
+        const newCode = generateCode();
+        setUrl(pendingInviteServer);
+        setCode(newCode);
+        const meta = readMeta();
+        meta.revision = 0;
+        writeMeta(meta);
+        forcePullFirst = true;
+        pendingInviteServer = "";
+        if (inviteBanner) inviteBanner.hidden = true;
+        paintSettings();
+        syncNow().then(function (res) {
+          if (res && typeof UI !== "undefined") UI.toast("Family sync connected.", "success");
+        });
+      });
+    }
+
+    if (inviteDismiss) {
+      inviteDismiss.addEventListener("click", function () {
+        pendingInviteServer = "";
+        if (inviteBanner) inviteBanner.hidden = true;
+      });
+    }
     const code = getCode();
     if (codeInput) codeInput.value = code;
     if (urlInput) urlInput.value = getUrl();
@@ -359,6 +423,47 @@ const SYNC = (function () {
     const genBtn = document.getElementById("sync-generate");
     const discBtn = document.getElementById("sync-disconnect");
     const copyBtn = document.getElementById("sync-copy-link");
+    const inviteBanner = document.getElementById("sync-invite-banner");
+    const inviteAccept = document.getElementById("sync-invite-accept");
+    const inviteDismiss = document.getElementById("sync-invite-dismiss");
+
+    if (pendingInviteServer && !isEnabled()) {
+      if (urlInput && !urlInput.value) urlInput.value = pendingInviteServer;
+      if (inviteBanner) inviteBanner.hidden = false;
+    } else if (inviteAlreadyConfiguredNotice) {
+      paintSettingsStatus("Family Sync is already configured on this device. Your existing connection was kept.");
+      inviteAlreadyConfiguredNotice = false;
+    }
+
+    if (inviteAccept) {
+      inviteAccept.addEventListener("click", function () {
+        if (!isValidHttpsUrl(pendingInviteServer) || isEnabled()) {
+          if (inviteBanner) inviteBanner.hidden = true;
+          pendingInviteServer = "";
+          return;
+        }
+        const newCode = generateCode();
+        setUrl(pendingInviteServer);
+        setCode(newCode);
+        const meta = readMeta();
+        meta.revision = 0;
+        writeMeta(meta);
+        forcePullFirst = true;
+        pendingInviteServer = "";
+        if (inviteBanner) inviteBanner.hidden = true;
+        paintSettings();
+        syncNow().then(function (res) {
+          if (res && typeof UI !== "undefined") UI.toast("Family sync connected.", "success");
+        });
+      });
+    }
+
+    if (inviteDismiss) {
+      inviteDismiss.addEventListener("click", function () {
+        pendingInviteServer = "";
+        if (inviteBanner) inviteBanner.hidden = true;
+      });
+    }
 
     if (genBtn && codeInput) {
       genBtn.addEventListener("click", function () {
