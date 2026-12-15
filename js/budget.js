@@ -41,6 +41,162 @@ const BUDGET = (function () {
     return num.toFixed(2);
   }
 
+  function currencySymbol() {
+    const code = typeof PLACE !== "undefined" && PLACE.currency ? PLACE.currency() : "THB";
+    const map = { THB: "฿", EUR: "€", USD: "$", GBP: "£", JPY: "¥", AUD: "A$", SGD: "S$" };
+    if (map[code]) return map[code];
+    try {
+      const part = new Intl.NumberFormat("en-GB", { style: "currency", currency: code })
+        .formatToParts(0)
+        .find(function (p) { return p.type === "currency"; });
+      return (part && part.value) || code;
+    } catch (e) {
+      return code;
+    }
+  }
+
+  function buildDonutSvg(segments, total, centerLabel, ariaLabel) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 80 80");
+    svg.setAttribute("class", "budget-donut");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", ariaLabel);
+
+    const r = 28;
+    const c = 2 * Math.PI * r;
+
+    const track = document.createElementNS(ns, "circle");
+    track.setAttribute("cx", "40");
+    track.setAttribute("cy", "40");
+    track.setAttribute("r", String(r));
+    track.setAttribute("fill", "none");
+    track.setAttribute("stroke", "var(--border, #e2d8cc)");
+    track.setAttribute("stroke-width", "12");
+    svg.append(track);
+
+    if (total > 0) {
+      let offset = 0;
+      segments.forEach(function (seg) {
+        if (!(seg.value > 0)) return;
+        const frac = seg.value / total;
+        const len = frac * c;
+        const slice = document.createElementNS(ns, "circle");
+        slice.setAttribute("cx", "40");
+        slice.setAttribute("cy", "40");
+        slice.setAttribute("r", String(r));
+        slice.setAttribute("fill", "none");
+        slice.setAttribute("stroke", seg.color);
+        slice.setAttribute("stroke-width", "12");
+        slice.setAttribute("stroke-dasharray", len.toFixed(2) + " " + c.toFixed(2));
+        slice.setAttribute("stroke-dashoffset", (-offset).toFixed(2));
+        slice.setAttribute("transform", "rotate(-90 40 40)");
+        svg.append(slice);
+        offset += len;
+      });
+    }
+
+    if (centerLabel) {
+      const text = document.createElementNS(ns, "text");
+      text.setAttribute("x", "40");
+      text.setAttribute("y", "40");
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("dominant-baseline", "central");
+      text.setAttribute("font-size", "14");
+      text.setAttribute("font-weight", "700");
+      text.setAttribute("fill", "currentColor");
+      text.textContent = centerLabel;
+      svg.append(text);
+    }
+
+    return svg;
+  }
+
+  function renderCharts(monthItems, total, paidTotal) {
+    const catColors = ["#c46b4a", "#2f6f4e", "#0c5f8f", "#d49b35", "#7a5c9e", "#8d8074"];
+    const catHost = document.getElementById("budget-cat-chart");
+    if (catHost) {
+      catHost.replaceChildren();
+      if (!monthItems.length || total <= 0) {
+        catHost.append(buildDonutSvg([], 0, "", "No expenses by category"));
+        const empty = document.createElement("span");
+        empty.className = "muted";
+        empty.textContent = "No expenses";
+        catHost.append(empty);
+      } else {
+        const totalsByCat = {};
+        monthItems.forEach(function (it) {
+          const key = it.category || "Uncategorized";
+          totalsByCat[key] = (totalsByCat[key] || 0) + (Number(it.amount) || 0);
+        });
+        let entries = Object.keys(totalsByCat).map(function (k) {
+          return { label: k, value: totalsByCat[k] };
+        }).sort(function (a, b) { return b.value - a.value; });
+        if (entries.length > 5) {
+          const top = entries.slice(0, 4);
+          const rest = entries.slice(4).reduce(function (s, e) { return s + e.value; }, 0);
+          top.push({ label: "Other", value: rest });
+          entries = top;
+        }
+        const segments = entries.map(function (e, idx) {
+          return { label: e.label, value: e.value, color: catColors[idx % catColors.length] };
+        });
+        catHost.append(buildDonutSvg(segments, total, "", "Expenses by category"));
+        const legend = document.createElement("ul");
+        legend.className = "budget-legend";
+        segments.forEach(function (seg) {
+          const li = document.createElement("li");
+          const dot = document.createElement("span");
+          dot.className = "budget-legend-dot";
+          dot.style.background = seg.color;
+          const pct = Math.round((seg.value / total) * 100);
+          const txt = document.createElement("span");
+          txt.textContent = seg.label + " " + pct + "%";
+          li.append(dot, txt);
+          legend.append(li);
+        });
+        catHost.append(legend);
+      }
+    }
+
+    const paidHost = document.getElementById("budget-paid-chart");
+    if (paidHost) {
+      paidHost.replaceChildren();
+      if (!monthItems.length || total <= 0) {
+        paidHost.append(buildDonutSvg([], 0, "0%", "Paid status: no expenses"));
+        const empty = document.createElement("span");
+        empty.className = "muted";
+        empty.textContent = "No expenses";
+        paidHost.append(empty);
+      } else {
+        const unpaidTotal = Math.max(0, total - paidTotal);
+        const paidPct = Math.round((paidTotal / total) * 100);
+        const unpaidPct = 100 - paidPct;
+        const segments = [
+          { label: "Paid", value: paidTotal, color: "#2f6f4e" },
+          { label: "Unpaid", value: unpaidTotal, color: "#c46b4a" }
+        ];
+        paidHost.append(buildDonutSvg(segments, total, paidPct + "%", "Paid " + paidPct + "%, Unpaid " + unpaidPct + "%"));
+        const legend = document.createElement("ul");
+        legend.className = "budget-legend";
+        [
+          { text: paidPct + "% paid", color: "#2f6f4e" },
+          { text: unpaidPct + "% unpaid", color: "#c46b4a" }
+        ].forEach(function (row) {
+          const li = document.createElement("li");
+          const dot = document.createElement("span");
+          dot.className = "budget-legend-dot";
+          dot.style.background = row.color;
+          const txt = document.createElement("span");
+          txt.textContent = row.text;
+          li.append(dot, txt);
+          legend.append(li);
+        });
+        paidHost.append(legend);
+      }
+    }
+  }
+
   function mapRow(row) {
     return {
       id: String(row.id || "").trim(),
@@ -292,13 +448,20 @@ const BUDGET = (function () {
 
     const totalEl = document.getElementById("budget-total");
     const countsEl = document.getElementById("budget-counts");
+    const currencyEl = document.getElementById("budget-currency-badge");
     if (totalEl) totalEl.textContent = formatMoney(total);
     if (countsEl) {
       countsEl.textContent = monthItems.length
         ? paidCount + "/" + monthItems.length + " paid (" + formatMoney(paidTotal) + ")"
         : "No expenses yet";
     }
+    if (currencyEl) {
+      const sym = currencySymbol();
+      currencyEl.textContent = sym;
+      currencyEl.title = typeof PLACE !== "undefined" && PLACE.currency ? PLACE.currency() : "";
+    }
 
+    renderCharts(monthItems, total, paidTotal);
     renderFavorites();
 
     const listEl = document.getElementById("budget-list");

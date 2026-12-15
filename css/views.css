@@ -143,6 +143,102 @@ html[data-theme="dark"] .forecast-day {
 
 .list li.task-row { align-items: center; flex-wrap: nowrap; }
 .task-row .item-title { min-width: 0; overflow-wrap: break-word; }
+
+/* Budget Summary Card & Charts */
+.budget-summary-grid {
+  display: grid;
+  grid-template-columns: minmax(170px, auto) 1fr auto;
+  gap: 20px;
+  align-items: center;
+}
+.budget-total-amount {
+  margin: 4px 0 0;
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.budget-charts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+}
+.budget-chart-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.budget-chart-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.budget-chart-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.budget-donut {
+  width: 72px;
+  height: 72px;
+  flex: none;
+  display: block;
+}
+.budget-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.82rem;
+  color: var(--text);
+}
+.budget-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.budget-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex: none;
+}
+.budget-currency-badge {
+  font-size: 2.85rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+  opacity: 0.85;
+  user-select: none;
+  align-self: start;
+  justify-self: end;
+  padding-left: 8px;
+}
+@media (max-width: 720px) {
+  .budget-summary-grid {
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+  }
+  .budget-summary-main { grid-column: 1; }
+  .budget-currency-badge {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 2.25rem;
+  }
+  .budget-charts {
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .budget-legend li { white-space: normal; }
+}
 .task-controls {
   display: flex;
   align-items: center;

@@ -532,12 +532,23 @@
             <h2 id="budget-month-title" class="toolbar-title"></h2>
           </div>
           <article class="card" id="budget-summary-card">
-            <div class="section-head">
-              <div>
+            <div class="budget-summary-grid">
+              <div class="budget-summary-main">
                 <p class="muted" style="margin:0;">Monthly total</p>
-                <h3 id="budget-total" style="margin:4px 0 0;font-size:1.5rem;">0</h3>
+                <h3 id="budget-total" class="budget-total-amount">0</h3>
+                <p id="budget-counts" class="muted" style="margin:4px 0 0;"></p>
               </div>
-              <p id="budget-counts" class="muted" style="margin:0;"></p>
+              <div class="budget-charts">
+                <div class="budget-chart-block">
+                  <div class="budget-chart-title">By category</div>
+                  <div id="budget-cat-chart" class="budget-chart-body"></div>
+                </div>
+                <div class="budget-chart-block">
+                  <div class="budget-chart-title">Paid status</div>
+                  <div id="budget-paid-chart" class="budget-chart-body"></div>
+                </div>
+              </div>
+              <div id="budget-currency-badge" class="budget-currency-badge" aria-hidden="true">฿</div>
             </div>
           </article>
           <form id="budget-form" class="composer">
