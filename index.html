@@ -523,6 +523,10 @@
         </section>
 
         <section id="view-budget" class="view" hidden>
+          <div id="budget-print-header" class="print-only">
+            <h1 id="budget-print-title">Family Budget</h1>
+            <p id="budget-print-meta" class="muted"></p>
+          </div>
           <div class="toolbar">
             <div class="toolbar-nav">
               <button type="button" id="budget-prev" class="btn sm" aria-label="Previous month">Previous</button>
@@ -530,6 +534,7 @@
               <button type="button" id="budget-next" class="btn sm" aria-label="Next month">Next</button>
             </div>
             <h2 id="budget-month-title" class="toolbar-title"></h2>
+            <button type="button" id="budget-print" class="btn sm">Print / PDF</button>
           </div>
           <article class="card" id="budget-summary-card">
             <div class="budget-summary-grid">

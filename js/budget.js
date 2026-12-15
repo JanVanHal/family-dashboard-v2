@@ -462,6 +462,7 @@ const BUDGET = (function () {
     }
 
     renderCharts(monthItems, total, paidTotal);
+    updatePrintHeader(ym);
     renderFavorites();
 
     const listEl = document.getElementById("budget-list");
@@ -520,6 +521,32 @@ const BUDGET = (function () {
     });
   }
 
+  function updatePrintHeader(ym) {
+    const titleEl = document.getElementById("budget-print-title");
+    const metaEl = document.getElementById("budget-print-meta");
+    if (!titleEl || !metaEl) return;
+    let dashName = "Family Dashboard";
+    try {
+      const saved = (localStorage.getItem("family-dashboard-name") || "").trim();
+      if (saved) dashName = saved;
+    } catch (e) {}
+    titleEl.textContent = dashName + " — Budget";
+    const filterId = typeof UI !== "undefined" && UI.getMemberFilter ? UI.getMemberFilter() : "";
+    const member = filterId && typeof MEMBERS !== "undefined" ? MEMBERS.byId(filterId) : null;
+    const whoLabel = member ? MEMBERS.named(member) : "All family";
+    const printedOn = new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    }).format(new Date());
+    metaEl.textContent = monthLabel(ym || ensureMonth()) + " · " + whoLabel + " · Printed " + printedOn;
+  }
+
+  function printBudget() {
+    updatePrintHeader(ensureMonth());
+    window.print();
+  }
+
   function bind() {
     ensureMonth();
     fillPeople();
@@ -528,6 +555,7 @@ const BUDGET = (function () {
     const prev = document.getElementById("budget-prev");
     const next = document.getElementById("budget-next");
     const today = document.getElementById("budget-today");
+    const printBtn = document.getElementById("budget-print");
     const form = document.getElementById("budget-form");
     const catSelect = document.getElementById("budget-category");
     const catAddBar = document.getElementById("budget-cat-add");
@@ -578,6 +606,8 @@ const BUDGET = (function () {
     if (prev) prev.addEventListener("click", function () { shiftMonth(-1); });
     if (next) next.addEventListener("click", function () { shiftMonth(1); });
     if (today) today.addEventListener("click", function () { activeMonth = currentMonthIso(); render(); });
+    if (printBtn) printBtn.addEventListener("click", printBudget);
+    window.addEventListener("beforeprint", function () { updatePrintHeader(ensureMonth()); });
 
     if (form) {
       form.addEventListener("submit", function (event) {

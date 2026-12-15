@@ -239,6 +239,113 @@ html[data-theme="dark"] .forecast-day {
   }
   .budget-legend li { white-space: normal; }
 }
+
+.print-only { display: none; }
+
+@page {
+  size: auto;
+  margin: 14mm;
+}
+
+@media print {
+  html, body, html[data-theme="dark"], html[data-theme="dark"] body {
+    background: #ffffff !important;
+    color: #1f1a16 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .sidebar,
+  #sidebar,
+  .topbar,
+  #member-filter-bar,
+  .nav-mobile,
+  #nav,
+  dialog,
+  #view-budget .toolbar,
+  #budget-form,
+  #budget-cat-add,
+  #view-budget .fav-label,
+  #budget-favs,
+  #budget-status,
+  #budget-list .task-controls {
+    display: none !important;
+  }
+
+  .app-shell,
+  .main-pane,
+  .container,
+  #view-budget {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .print-only {
+    display: block !important;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid #d9d0c5;
+  }
+  .print-only h1 {
+    margin: 0 0 4px;
+    font-size: 1.35rem;
+    color: #1f1a16 !important;
+  }
+  .print-only p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #5f554c !important;
+  }
+
+  #budget-summary-card,
+  #budget-list li.task-row {
+    background: #ffffff !important;
+    color: #1f1a16 !important;
+    border: 1px solid #d9d0c5 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  #budget-summary-card {
+    margin-bottom: 14px;
+    padding: 14px 16px !important;
+  }
+
+  .budget-summary-grid {
+    grid-template-columns: minmax(160px, auto) 1fr auto !important;
+    gap: 16px !important;
+  }
+
+  .budget-currency-badge,
+  .budget-donut,
+  .budget-donut circle,
+  .budget-legend-dot {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .budget-legend,
+  .budget-chart-title,
+  #budget-counts,
+  #budget-total {
+    color: #1f1a16 !important;
+  }
+
+  #budget-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  #budget-list li.task-row {
+    padding: 8px 12px !important;
+  }
+}
 .task-controls {
   display: flex;
   align-items: center;
