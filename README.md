@@ -14,7 +14,7 @@ Everything is stored in your browser's `localStorage` by default—no sign-in or
 - **Budget:** Monthly expense tracker with month switcher, monthly total & paid status, member filter, and starred **Favorites** so recurring bills (rent, utilities, internet) take one tap each month.
 - **Meals, Board, Family & Info:** Weekly meal planner, family message board, member profiles (name, emoji, colour), and shared notes.
 - **Settings & Themes:** Light/dark mode, 4 Figma-inspired colour palettes (*Figma / Terracotta*, *Ocean*, *Forest*, *Lavender*), custom dashboard name, location/timezone/currency, JSON export/import backup, **Family Sync (Cloudflare)**, and a 2-step **Reset factory default** button.
-- **Phone-only Mobile Theme (`<= 768px`):** [`css/mobile.css`](css/mobile.css) applies the *Ember Clinical Mobile* spec ([`DESIGN-mobile.md`](DESIGN-mobile.md)) on phone viewports without altering desktop (`> 768px`).
+- **Phone-only Mobile Theme (`<= 768px`):** [`css/mobile.css`](css/mobile.css) applies the *Coral Trust Mobile* spec ([`DESIGN-mobile.md`](DESIGN-mobile.md)) on phone viewports without altering desktop (`> 768px`).
 
 ---
 

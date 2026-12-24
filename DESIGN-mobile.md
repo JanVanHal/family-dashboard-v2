@@ -1,108 +1,88 @@
 ---
 version: 1
-name: Ember Clinical Mobile
+name: Coral Trust Mobile
 colors:
-  primary: "#E8573D"
+  primary: "#FF6A55"
   on-primary: "#FFFFFF"
-  surface: "#FAFAFA"
-  surface-alt: "#FFFFFF"
-  surface-muted: "#F2F2F7"
-  on-surface: "#1A1A1A"
-  on-surface-variant: "#8E8E93"
-  on-surface-disabled: "#C7C7CC"
-  border: "#E5E5EA"
-  divider: "#F2F2F7"
-  success: "#34C759"
-  error: "#FF3B30"
-  chart-1: "#E8573D"
-  chart-2: "#F5A623"
-  chart-3: "#E84C89"
-  chart-4: "#7B61FF"
-  chart-5: "#4A90D9"
+  surface: "#FFFFFF"
+  surface-alt: "#FAF9F6"
+  surface-contrast: "#1A2138"
+  on-surface: "#1A2138"
+  on-surface-variant: "#6A6F7E"
+  on-surface-muted: "#A0A4B0"
+  border: "#F0EFEA"
+  warning: "#F5A623"
+  illus-coral-bg: "#FFF0EE"
+  illus-warm-yellow: "#F5C842"
+  illus-warm-orange: "#E89A4A"
+  illus-neutral-cream: "#E8DFD3"
+  illus-cool-blue: "#1E3A5F"
 typography:
-  display-lg:
-    fontFamily: Inter
-    fontSize: 48px
-    fontWeight: 700
-    lineHeight: 1.1
-    letterSpacing: -0.02em
   display-md:
-    fontFamily: Inter
+    fontFamily: Plus Jakarta Sans
     fontSize: 32px
-    fontWeight: 700
-    lineHeight: 1.15
+    fontWeight: 800
+    lineHeight: 38px
+    letterSpacing: -0.02em
+  headline-lg:
+    fontFamily: Plus Jakarta Sans
+    fontSize: 20px
+    fontWeight: 800
+    lineHeight: 26px
     letterSpacing: -0.02em
   headline-md:
-    fontFamily: Inter
-    fontSize: 20px
-    fontWeight: 600
-    lineHeight: 1.2
+    fontFamily: Plus Jakarta Sans
+    fontSize: 18px
+    fontWeight: 800
+    lineHeight: 24px
     letterSpacing: -0.01em
   headline-sm:
-    fontFamily: Inter
-    fontSize: 17px
-    fontWeight: 600
-    lineHeight: 1.3
-    letterSpacing: -0.01em
-  card-title:
-    fontFamily: Inter
-    fontSize: 15px
-    fontWeight: 600
-    lineHeight: 1.3
-    letterSpacing: 0em
-  body-lg:
-    fontFamily: Inter
+    fontFamily: Plus Jakarta Sans
     fontSize: 16px
-    fontWeight: 500
-    lineHeight: 1.4
-    letterSpacing: 0em
+    fontWeight: 700
+    lineHeight: 22px
+    letterSpacing: -0.01em
   body-md:
-    fontFamily: Inter
-    fontSize: 15px
-    fontWeight: 400
-    lineHeight: 1.5
+    fontFamily: Plus Jakarta Sans
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 20px
     letterSpacing: 0em
   body-sm:
-    fontFamily: Inter
-    fontSize: 14px
-    fontWeight: 400
-    lineHeight: 1.45
+    fontFamily: Plus Jakarta Sans
+    fontSize: 13px
+    fontWeight: 500
+    lineHeight: 18px
     letterSpacing: 0em
   label-md:
-    fontFamily: Inter
-    fontSize: 13px
-    fontWeight: 600
-    lineHeight: 1.2
-    letterSpacing: 0em
-  caption:
-    fontFamily: Inter
+    fontFamily: Plus Jakarta Sans
+    fontSize: 14px
+    fontWeight: 700
+    lineHeight: 18px
+    letterSpacing: -0.005em
+  label-sm:
+    fontFamily: Plus Jakarta Sans
     fontSize: 12px
-    fontWeight: 500
-    lineHeight: 1.3
+    fontWeight: 700
+    lineHeight: 16px
     letterSpacing: 0em
   label-uppercase:
-    fontFamily: Inter
+    fontFamily: Plus Jakarta Sans
+    fontSize: 11px
+    fontWeight: 600
+    lineHeight: 14px
+    letterSpacing: 0.08em
+  caption:
+    fontFamily: Plus Jakarta Sans
     fontSize: 12px
     fontWeight: 500
-    lineHeight: 1.2
-    letterSpacing: 0.05em
-  tab-label:
-    fontFamily: Inter
-    fontSize: 10px
-    fontWeight: 500
-    lineHeight: 1.2
+    lineHeight: 16px
     letterSpacing: 0em
-  see-more:
-    fontFamily: Inter
-    fontSize: 13px
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: 0.04em
 rounded:
   sm: 8px
-  md: 14px
-  lg: 16px
-  xl: 24px
+  md: 16px
+  lg: 24px
+  xl: 32px
   full: 9999px
 spacing:
   xs: 4px
@@ -110,459 +90,402 @@ spacing:
   md: 16px
   lg: 24px
   xl: 32px
-  gutter: 16px
-  card-padding: 20px
+  gutter: 24px
+  card-padding: 16px
   section-gap: 24px
 icons:
-  set: phosphor
-  default_variant: bold       # Phosphor "bold" suffix; the bare name (no suffix) is the regular variant — never write "ph:foo-regular"
-  active_variant: bold
+  set: lucide
+  default_variant: line
+  active_variant: line
   stroke_weight: 2px
   default_size: 24px
+shadows:
+  soft-card: "0 12px 32px -8px rgba(26, 33, 56, 0.08)"
+  floating-nav: "0 20px 40px -10px rgba(26, 33, 56, 0.4)"
+  btn: "0 8px 20px -6px rgba(255, 106, 85, 0.4)"
 components:
   card:
-    backgroundColor: "{colors.surface-alt}"
-    textColor: "{colors.on-surface}"
-    rounded: "{rounded.lg}"
-    padding: "{spacing.card-padding}"
-    border: none
-    boxShadow: "0 2px 8px rgba(0,0,0,0.04)"
+    backgroundColor: "{colors.surface}"
+    borderColor: "{colors.border}"
+    borderWidth: 1px
+    rounded: "{rounded.xl}"
+    padding: 16px
+    # box-shadow: shadows.soft-card
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
-    typography: "{typography.headline-sm}"
-    rounded: "{rounded.full}"
-    height: 52px
-    paddingX: 24px
-    border: none
-    boxShadow: none
-  button-secondary:
-    backgroundColor: transparent
-    textColor: "{colors.primary}"
-    typography: "{typography.headline-sm}"
-    rounded: "{rounded.full}"
-    height: 52px
-    paddingX: 24px
-    borderColor: "#E8E8E8"
-    borderWidth: 1.5px
-    boxShadow: none
-  button-text:
-    backgroundColor: transparent
-    textColor: "{colors.primary}"
     typography: "{typography.label-md}"
-    paddingX: 0px
-    paddingY: 0px
-    border: none
-    boxShadow: none
-  input-text:
-    backgroundColor: "{colors.surface-muted}"
-    textColor: "{colors.on-surface}"
-    typography: "{typography.body-lg}"
-    rounded: "{rounded.md}"
-    height: 44px
-    paddingX: 16px
-    border: none
-    boxShadow: none
-    focusRingColor: "{colors.primary}"
-  chip:
-    backgroundColor: "{colors.surface-muted}"
-    textColor: "{colors.on-surface}"
-    typography: "{typography.label-md}"
-    rounded: "{rounded.md}"
-    height: 28px
-    paddingX: 12px
-    border: none
-    boxShadow: none
-  chip-active:
+    rounded: "{rounded.full}"
+    paddingX: 24px
+    paddingY: 12px
+    # box-shadow: shadows.btn
+    pressedBackground: "#FA5B45"
+  button-icon:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
-    typography: "{typography.label-md}"
-    rounded: "{rounded.md}"
-    height: 28px
-    paddingX: 12px
-    border: none
-    boxShadow: none
-  badge-pill:
-    backgroundColor: "#FCE6E1"   # primary at ~10% over white
-    textColor: "{colors.primary}"
-    typography: "{typography.label-md}"
-    rounded: "{rounded.full}"
-    paddingX: 12px
-    paddingY: 4px
-    gap: 6px
-    iconSize: 16px
-    border: none
-    boxShadow: none
-  badge-circle:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.label-md}"
-    rounded: "{rounded.full}"
-    size: 32px
-    border: none
-    boxShadow: none
-  avatar:
-    backgroundColor: "{colors.surface-muted}"
-    textColor: "{colors.on-surface}"
     rounded: "{rounded.full}"
     size: 40px
-    border: none
-    boxShadow: none
-  list-row:
-    backgroundColor: "{colors.surface-alt}"
-    textColor: "{colors.on-surface}"
-    typography: "{typography.body-lg}"
-    height: 56px
-    paddingX: 16px
-    gap: 16px
-    iconSize: 24px
-    border: none
-    boxShadow: none
-  progress-bar:
-    backgroundColor: "{colors.surface-muted}"
-    height: 6px
-    rounded: "{rounded.full}"
-    border: none
-    boxShadow: none
-  progress-ring:
-    backgroundColor: "{colors.surface-muted}"
-    textColor: "{colors.primary}"
-    border: none
-    boxShadow: none
-  top-app-bar:
+    iconSize: 18px
+    # box-shadow: shadows.btn
+  input-text:
     backgroundColor: "{colors.surface}"
-    textColor: "{colors.on-surface}"
-    typography: "{typography.headline-sm}"
-    height: 56px
-    paddingX: 16px
-    iconSize: 24px
-    border: none
-    boxShadow: none
-  tab-bar:
-    backgroundColor: "{colors.surface-alt}"
-    textColor: "{colors.on-surface-variant}"
-    height: 64px
-    paddingX: 8px
     borderColor: "{colors.border}"
     borderWidth: 1px
-    boxShadow: none
+    textColor: "{colors.on-surface}"
+    typography: "{typography.body-md}"
+    rounded: "{rounded.full}"
+    paddingX: 20px
+    paddingY: 8px
+    # box-shadow: shadows.soft-card
+  badge-pill:
+    backgroundColor: "{colors.surface-contrast}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.label-sm}"
+    rounded: "{rounded.full}"
+    paddingX: 12px
+    paddingY: 6px
+    iconSize: 14px
+    gap: 6px
+  badge-stat:
+    backgroundColor: "{colors.border}"
+    textColor: "{colors.on-surface}"
+    typography: "{typography.label-sm}"
+    rounded: "{rounded.sm}"
+    paddingX: 8px
+    paddingY: 4px
+    gap: 4px
+  avatar:
+    rounded: "{rounded.full}"
+    size: 24px
+    borderColor: "{colors.surface}"
+    borderWidth: 2px
+  icon-button:
+    backgroundColor: "{colors.surface}"
+    borderColor: "{colors.border}"
+    borderWidth: 1px
+    textColor: "{colors.on-surface}"
+    rounded: "{rounded.full}"
+    size: 44px
+    iconSize: 20px
+    # box-shadow: shadows.soft-card
+  category-tile:
+    backgroundColor: "{colors.surface}"
+    borderColor: "{colors.border}"
+    borderWidth: 1px
+    rounded: "{rounded.xl}"
+    padding: 16px
+    width: 104px
+    # box-shadow: shadows.soft-card
+  tab-bar:
+    backgroundColor: "{colors.surface-contrast}"
+    rounded: "{rounded.full}"
+    paddingX: 32px
+    paddingY: 20px
+    # box-shadow: shadows.floating-nav
   tab-item-active:
-    backgroundColor: transparent
-    textColor: "{colors.primary}"
-    typography: "{typography.tab-label}"
+    textColor: "{colors.on-primary}"
     iconSize: 24px
-    gap: 2px
-    border: none
-    boxShadow: none
   tab-item-inactive:
-    backgroundColor: transparent
-    textColor: "{colors.on-surface-variant}"
-    typography: "{typography.tab-label}"
+    textColor: "rgba(255,255,255,0.4)"
     iconSize: 24px
-    gap: 2px
-    border: none
-    boxShadow: none
 ---
 
-# Ember Clinical Mobile
-
-A precise, instrument-panel mobile aesthetic: near-white canvas, surgical hairlines, soft elevation, and a single saturated ember-orange that does all the talking. Type is a tight Inter stack with strong negative tracking on numerals — built for at-a-glance data legibility without ever feeling sterile.
+# Coral Trust Mobile
 
 ## Overview
 
-**Calm, clinical, focused.** This aesthetic borrows from iOS-native conventions — `#FAFAFA` page, white cards, `#F2F2F7` muted fills, `#E5E5EA` hairlines — and warms them with a single ember-orange (`{colors.primary}`) that carries every active state, every CTA, every progress ring. There is exactly one accent. Neutrals do everything else.
+**Confident. Warm. Reassuring.** This aesthetic pairs a deep slate-indigo (the trust anchor) with an energetic warm coral (the action accent) on a crisp warm off-white canvas. The result feels like a service-oriented, locally-warm tech app — professional enough to handle a transaction, friendly enough to feel like a neighbor's recommendation.
 
-The mood is **measured restraint**: generous interior padding inside cards, soft `0 2px 8px` shadows that lift surfaces by a hair, and a 1rem (16px) base radius that carries the entire shape language. Numbers are the heroes — large, bold, tight-tracked Inter — wrapped in muted unit suffixes that whisper.
+The mood is *premium-everyday*: rounded everything, soft elevated cards, generous whitespace, and one bright accent color carrying every call-to-action. Typography is heavy at the top of the hierarchy (extrabold 800 headings) and warm-medium in the body, giving each screen a confident editorial feel without becoming shouty. A floating dark pill nav at the bottom anchors the screen with high contrast against the cream surface.
 
-Three voices coexist: the chrome (neutral, hairline-defined), the data (orange, decisive), and the categorical chart palette (`{colors.chart-1}` through `{colors.chart-5}` — used ONLY in charts, never as UI accents).
+The aesthetic resists drabness through three signature moves: (1) a single saturated coral that owns CTAs, accents, and brand sparks, (2) layered soft shadows that lift cards off the cream surface without ever using a hard line, and (3) extrabold display weight as a visual personality.
 
 ## Colors
 
-`{colors.surface}` `#FAFAFA` is the page; `{colors.surface-alt}` `#FFFFFF` is every card; `{colors.surface-muted}` `#F2F2F7` is the only fill used for inactive chips, inputs, progress-bar tracks, and chart gridlines. `{colors.border}` `#E5E5EA` is the only chrome border color.
+The palette splits into four roles. Boundaries are strict.
 
-Foreground tiers are strict and cumulative: `{colors.on-surface}` `#1A1A1A` for primary text and numerals; `{colors.on-surface-variant}` `#8E8E93` for labels, captions, units, and chart axis text; `{colors.on-surface-disabled}` `#C7C7CC` for inert leading icons (drag handles, list affordances).
+- **Chrome**: `{colors.surface}` (white) is the card and input fill; `{colors.surface-alt}` (warm off-white #FAF9F6) is the page background. `{colors.border}` (#F0EFEA) is the slightly-darker hairline used on card edges and as the fill of secondary stat chips.
+- **Ink**: `{colors.on-surface}` (deep slate-indigo #1A2138) carries primary text and headings. `{colors.on-surface-variant}` is for secondary metadata, and `{colors.on-surface-muted}` for tertiary captions. Slate-indigo is also the fill for the floating nav and high-contrast pill badges.
+- **Brand action**: `{colors.primary}` (warm coral #FF6A55) is reserved for primary CTAs, the icon-button on the search field, the active-state dot in the tab bar, notification dots, link-style "see all" links, and the small accent icon inside contrast badges. Coral never fills a card or large surface.
+- **Illustration / photography**: portraits and scene photography use natural color, but the recurring solid-color portrait backdrops (warm yellow, warm orange, neutral cream) become the categorical color language for the system. Tokens `illus-warm-yellow`, `illus-warm-orange`, `illus-neutral-cream`, `illus-cool-blue` document the recurring set. These NEVER bleed into UI chrome roles — no coral cards, no yellow buttons.
 
-`{colors.primary}` `#E8573D` is the **only** brand color and the **only** color allowed to mean "active / progress / call to action". It appears as: solid CTA buttons, active tab-bar item, chart line stroke for the focal series, progress-ring stroke, the active toggle fill, and at 10% alpha as the background for primary badges. Never use it as a card background or large surface fill — it is reserved for foreground accents and small fills only.
+Semantic: `{colors.warning}` (#F5A623) appears as the rating star fill only. No green/red semantic system was observed.
 
-The chart palette (`{colors.chart-1}` through `{colors.chart-5}`) is a **categorical-only** palette. It exists to differentiate stacked series and legend dots inside data visualizations. It must never bleed into UI chrome — no chart-purple buttons, no chart-pink chips, no chart-yellow icons in headers. If a category needs labeling outside a chart, use neutral text with a small color-swatch dot.
-
-`{colors.success}` and `{colors.error}` are reserved for genuine semantic signal (delta indicators, destructive confirmations) — not decoration.
+Tinted accent fills (e.g. `#FFF0EE` behind an active category icon) are derived as ~10% coral on white — used sparingly to mark a "brand-relevant" category or selection.
 
 ## Typography
 
-Inter throughout, weight strategy hinges on **600 (semibold) for chrome and 700 (bold) for data**. Regular 400 is body copy only. There is no light weight, no italic, no display serif in active use (Playfair Display is loaded but not invoked in any current screen — treat it as available for an editorial accent if a future screen calls for it, never as default body or heading).
+**Plus Jakarta Sans** across the entire system, weights 400/500/600/700/800. The voice is geometric-but-warm with friendly rounded terminals — confident without being corporate.
 
-- `{typography.display-lg}` — 48px/700/-0.02em — the hero numeral (the timer, the single big stat that defines the screen).
-- `{typography.display-md}` — 32px/700/-0.02em — secondary big stats inside metric cards (the "68.2 kg" pattern). Pair with a 16px muted unit suffix.
-- `{typography.headline-md}` — 20px/600 — section titles inside content cards.
-- `{typography.headline-sm}` — 17px/600 — top app bar title; primary CTA label.
-- `{typography.card-title}` — 15px/600 — chart card titles, dashboard section titles.
-- `{typography.body-lg}` — 16px/500 — list-row primary text.
-- `{typography.body-md}` — 15px/400 — paragraph body inside content cards.
-- `{typography.body-sm}` — 14px/400 — secondary card descriptions.
-- `{typography.label-md}` — 13px/600 — chip labels, "Edit" inline buttons, delta indicators.
-- `{typography.label-uppercase}` — 12px/500/0.05em/uppercase — eyebrow labels above stats ("STARTED", "GOAL", "AVG. WEIGHT").
-- `{typography.see-more}` — 13px/700/0.04em/uppercase — section-link buttons ("SEE MORE").
-- `{typography.caption}` — 12px/500 — metadata, chart axis labels, helper text.
-- `{typography.tab-label}` — 10px/500 — bottom tab labels.
+Weight strategy is the load-bearing typographic decision:
 
-**Numerals always use `tabular-nums`** when displayed in stat positions (timers, weights, durations) — the implementer must add the `tabular-nums` Tailwind utility on any numeric display. Negative letter-spacing on display sizes is non-negotiable; it gives the data its tight, instrument-panel feel.
+- **Extrabold 800** is the display/heading personality (`{typography.display-md}`, `{typography.headline-lg}`, `{typography.headline-md}`). Section titles, card subject names, and price numerals all carry 800 — they're the loudest element on the screen.
+- **Bold 700** is the workhorse for chip/button labels and small card titles (`{typography.headline-sm}`, `{typography.label-md}`, `{typography.label-sm}`).
+- **Semibold 600** is reserved for tracked-out uppercase eyebrows (`{typography.label-uppercase}`) — a load-bearing detail used for "YOUR LOCATION" / "HOURLY RATE" style metadata kickers.
+- **Medium 500** is body and secondary info (`{typography.body-md}`, `{typography.body-sm}`, `{typography.caption}`). Plain Regular 400 is essentially unused.
 
-A composition recipe: a **stat tile** is `{typography.label-uppercase}` in `{colors.on-surface-variant}` for the eyebrow, then `{typography.display-md}` in `{colors.on-surface}` for the value, immediately followed inline by a unit in `{typography.body-lg}`/500 in `{colors.on-surface-variant}` with `ml-1`. No third line unless a delta is needed (then `{typography.caption}` in `{colors.success}` or `{colors.error}`).
+Tracking is consistently negative on headings (-0.01 to -0.02em) for tight, modern compression, and positive (~0.08em) on uppercase eyebrows for the editorial tracked-caps look. Body sits at 0.
+
+Numerals (price, rating, distance) inherit the heading weight family — large prices are extrabold 800 to act as a visual anchor next to the CTA.
 
 ## Spacing & Layout
 
-Density is **balanced** — neither dashboard-dense nor airy-marketing. Page gutter is `{spacing.gutter}` (16px); card interior is `{spacing.card-padding}` (20px). Vertical rhythm between cards is 16px; between major sections, 24–32px.
+Density is **balanced-airy**. Side gutter is `{spacing.gutter}` (24px) — generous but not cavernous. Cards breathe with `{spacing.card-padding}` (16px) internal padding plus an additional 4px text inset that lets type sit slightly inboard of the card's image well.
 
-Cards are full-bleed within the gutter — never indented further. A two-up grid of metric tiles uses `gap-4`. Lists inside cards rely on internal padding (16px horizontal, 56px row height) with hairline dividers indented 56px to align under the row content, never under the leading icon.
+Vertical rhythm uses `{spacing.section-gap}` (24px) between major sections and 16–20px within a section. Inline icon-to-text gap defaults to 6–8px (small, intimate). Negative gaps (-space-x-2) are used for the overlapping micro-avatar stacks.
 
-Headers (top app bar) are 56px tall with 16px horizontal padding and a 40px circular tap target on each side. Bottom nav is 64px tall with a 1px top border in `{colors.border}`.
+Horizontal scrollers (categories) extend to the right edge of the screen — content begins at the gutter, but cards continue beyond the gutter so the next item is visibly clipped, signaling scroll affordance.
+
+The floating bottom nav sits 24px above the bottom edge, centered, narrower than the screen (~345px in a 393px frame), so the cream surface frames it on all four sides.
 
 ## Elevation & Depth
 
-A **single elevation tier** is used: `box-shadow: 0 2px 8px rgba(0,0,0,0.04)` on every card. It is barely-there — just enough to separate white cards from the `#FAFAFA` page. Don't stack elevation: nested cards inside cards do not exist; use tonal shifts (`{colors.surface-muted}`) for sub-surfaces instead.
+Three explicit recipes, all soft and downward-blurred (no hard borders for elevation):
 
-Two micro-elevations exist for specific accents:
-- The progress-ring's tip indicator and flag dot use `shadow-sm` to lift them above the ring track.
-- The active-day badge in a week strip uses a colored shadow `shadow-md shadow-primary/20` to glow softly.
+- **soft-card**: `0 12px 32px -8px rgba(26, 33, 56, 0.08)` — every elevated card, the search bar, the bell icon button, category tiles. The shadow is tinted slate-indigo (not gray) so it warms into the cream surface.
+- **btn**: `0 8px 20px -6px rgba(255, 106, 85, 0.4)` — coral-tinted glow under primary buttons and the search submit button. The button casts its own colored aura.
+- **floating-nav**: `0 20px 40px -10px rgba(26, 33, 56, 0.4)` — dramatic, deep dark cast under the floating bottom nav, anchoring it firmly above the surface.
 
-The progress-ring stroke itself uses a `drop-shadow-[0_2px_4px_rgba(232,87,61,0.3)]` filter to give the ember stroke a faint warmth-halo. Reserve this filter exclusively for the primary progress-ring stroke; it is not a general technique.
+Cards always combine shadow + 1px hairline border (`{colors.border}` at ~30% opacity) — the border provides crispness, the shadow provides float. Removing either flattens the system.
 
 ## Shapes
 
-Radii are derived from a 1rem (16px) base. `{rounded.lg}` (16px) is the workhorse: every card, every metric tile, every content panel. `{rounded.md}` (14px) is the chip and small-pill radius. `{rounded.full}` is reserved for: pill-shaped CTAs, circular avatars, circular tab-bar status dots, toggle switches, and the badge-pill. `{rounded.sm}` (8px) appears on the top of stacked chart bars (`rounded-t-[4px]`) and rare small accents.
+The shape philosophy is **fully rounded, never sharp**. Radius scale:
 
-Tonal recipe: For a **low-attention secondary action**, render `button-primary` with `bg-{primary}/10` background (`#FCE6E1`) and `text-{primary}` foreground — same shape, same height, dialed-down volume.
+- `{rounded.sm}` (8px) — small inline chips like the rating stat badge.
+- `{rounded.md}` (16px) — the inner icon container inside category tiles (a square-ish soft tile).
+- `{rounded.lg}` (24px) — image wells inside cards (the 16px image radius is also valid; treat lg as a flexible mid-tier).
+- `{rounded.xl}` (32px) — the primary card silhouette and category tile silhouette. This is the signature radius — large, generous, friendly.
+- `{rounded.full}` — every interactive control (buttons, pills, search bar, icon buttons, the bottom nav itself, all avatars and overlay buttons).
+
+Rule of thumb: any element a finger touches is fully rounded. Any container holding content is `{rounded.xl}`. Inline accents drop to `{rounded.sm}`.
 
 ## Components
 
 ### card
 
+The signature container — generous radius, soft shadow, hairline border, white fill on a cream page. Internal layout typically pairs an image well (rounded inner 16px) with a text region.
+
 ```html
-<div class="bg-white rounded-2xl p-5 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
-  <h3 class="text-[15px] font-semibold text-[#1A1A1A]">[Card title]</h3>
-  <p class="text-[15px] text-[#8E8E93] mt-2 leading-relaxed">[Card body]</p>
+<div class="bg-white border border-[#F0EFEA]/30 rounded-[32px] p-4 shadow-[0_12px_32px_-8px_rgba(26,33,56,0.08)]">
+  <div class="relative w-full h-44 rounded-2xl overflow-hidden mb-4">
+    <img src="[image-url]" alt="[alt]" class="w-full h-full object-cover">
+    <!-- overlay badges/buttons go here -->
+  </div>
+  <div class="px-1">
+    <div class="flex justify-between items-start mb-1">
+      <h3 class="text-lg font-extrabold tracking-tight">[Card title]</h3>
+      <!-- inline stat badge -->
+    </div>
+    <p class="text-sm text-[#1A2138]/60 font-medium mb-4 flex items-center gap-1.5">
+      <iconify-icon icon="lucide:[icon-name]" class="text-xs"></iconify-icon> [Subtitle] · [Meta]
+    </p>
+    <div class="flex items-center justify-between mt-5 pt-4 border-t border-[#F0EFEA]/60">
+      <div class="flex flex-col">
+        <span class="text-[11px] text-[#1A2138]/50 font-semibold uppercase tracking-wider">[Eyebrow]</span>
+        <span class="text-lg font-extrabold">[Value]</span>
+      </div>
+      <!-- primary CTA -->
+    </div>
+  </div>
 </div>
 ```
 
 ### button-primary
 
+Coral pill with white extrabold label, coral-tinted shadow glow, active scale-95 press feedback.
+
 ```html
-<button class="h-[52px] px-6 rounded-full bg-[#E8573D] text-white text-[17px] font-semibold flex items-center justify-center gap-2 active:opacity-90">
+<button class="bg-[#FF6A55] text-white px-6 py-3 rounded-full font-bold text-sm shadow-[0_8px_20px_-6px_rgba(255,106,85,0.4)] hover:bg-[#FA5B45] active:scale-95 transition">
   [Action label]
 </button>
 ```
 
-### button-secondary
+### button-icon (coral submit)
 
-The signature "outline pill" — 1.5px hairline border, transparent fill, primary text.
+A 40×40 coral circle used in the trailing slot of the search bar or as a primary inline action.
 
 ```html
-<button class="h-[52px] w-full px-6 rounded-full border-[1.5px] border-[#E8E8E8] bg-transparent text-[#E8573D] text-[17px] font-semibold flex items-center justify-center active:bg-[#F2F2F7]/50">
-  [Action label]
+<button class="w-10 h-10 bg-[#FF6A55] rounded-full flex items-center justify-center text-white shadow-[0_8px_20px_-6px_rgba(255,106,85,0.4)] active:scale-95 transition-transform">
+  <iconify-icon icon="lucide:[icon-name]" class="size-[18px]"></iconify-icon>
 </button>
 ```
 
-### button-text
+### input-text (search-bar style)
+
+Pill-shaped white input with leading icon, soft-card shadow, optional trailing coral icon-button. The input itself uses no border-radius of its own — the wrapper carries the pill shape.
 
 ```html
-<button class="text-[13px] font-semibold text-[#E8573D] active:opacity-70">[Inline action]</button>
-```
-
-For the uppercase section-link variant, swap to `text-[13px] font-bold tracking-wide uppercase`.
-
-### input-text
-
-```html
-<input
-  type="text"
-  placeholder="[Placeholder]"
-  class="h-11 w-full px-4 rounded-[14px] bg-[#F2F2F7] text-[16px] text-[#1A1A1A] placeholder:text-[#8E8E93] focus:outline-none focus:ring-2 focus:ring-[#E8573D]"
-/>
-```
-
-### chip / chip-active
-
-```html
-<button class="h-[28px] px-3 rounded-[14px] bg-[#F2F2F7] text-[#1A1A1A] text-[13px] font-medium flex items-center justify-center">[Filter]</button>
-<button class="h-[28px] px-3 rounded-[14px] bg-[#E8573D] text-white text-[13px] font-semibold flex items-center justify-center">[Active filter]</button>
-```
-
-### badge-pill
-
-A primary-tinted inline pill, used for status callouts inside a hero element.
-
-```html
-<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8573D]/10">
-  <iconify-icon icon="ph:[icon-name]-bold" class="size-4 text-[#E8573D]"></iconify-icon>
-  <span class="text-[13px] font-semibold text-[#E8573D]">[Status label]</span>
+<div class="relative flex items-center bg-white border border-[#F0EFEA]/30 rounded-full p-2 pl-5 shadow-[0_12px_32px_-8px_rgba(26,33,56,0.08)]">
+  <iconify-icon icon="lucide:[icon-name]" class="size-5 text-[#1A2138]/40"></iconify-icon>
+  <input type="text" placeholder="[Placeholder]" class="bg-transparent border-none outline-none flex-1 px-3 text-sm font-medium placeholder:text-[#1A2138]/40 text-[#1A2138]">
+  <button class="w-10 h-10 bg-[#FF6A55] rounded-full flex items-center justify-center text-white shadow-[0_8px_20px_-6px_rgba(255,106,85,0.4)]">
+    <iconify-icon icon="lucide:[icon-name]" class="size-[18px]"></iconify-icon>
+  </button>
 </div>
 ```
 
-### badge-circle
+### icon-button (chrome)
+
+44×44 white circle with hairline border + soft shadow, used in headers (notifications, profile shortcuts). May carry a coral notification dot offset top-right.
 
 ```html
-<div class="size-8 rounded-full bg-[#E8573D] text-white flex items-center justify-center shadow-md shadow-[#E8573D]/20">
-  <iconify-icon icon="ph:[icon-name]-bold" class="size-5"></iconify-icon>
+<button class="w-11 h-11 bg-white border border-[#F0EFEA]/50 rounded-full flex items-center justify-center shadow-[0_12px_32px_-8px_rgba(26,33,56,0.08)] relative">
+  <span class="absolute top-2.5 right-2.5 w-2 h-2 bg-[#FF6A55] rounded-full border-2 border-white"></span>
+  <iconify-icon icon="lucide:[icon-name]" class="size-5 text-[#1A2138]"></iconify-icon>
+</button>
+```
+
+### badge-pill (high-contrast overlay)
+
+Slate-indigo pill with white bold text and a small coral leading icon. Used as an overlay on imagery (top-left of image wells) for trust/status callouts.
+
+```html
+<div class="bg-[#1A2138] text-white px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg backdrop-blur-sm bg-opacity-95 border border-white/10">
+  <iconify-icon icon="lucide:[icon-name]" class="size-[14px] text-[#FF6A55]"></iconify-icon>
+  <span class="text-xs font-bold tracking-wide">[Status label]</span>
 </div>
 ```
 
-A **week-strip day circle** is rendered as a `badge-circle` for the active day, and as `size-8 rounded-full bg-[#F2F2F7]` with a 1.5px inner dot for inactive days. A completed day becomes `bg-[#E8573D]/10` with a primary check icon centered.
+### badge-stat (inline rating-style)
 
-### avatar
+Compact rectangular chip with `{rounded.sm}`, neutral fill, used to display an inline numeric stat (rating, count) next to a card title.
 
 ```html
-<div class="size-10 rounded-full bg-[#F2F2F7] flex items-center justify-center text-[#1A1A1A] text-[15px] font-semibold">
-  [I]
+<div class="flex items-center gap-1 bg-[#F0EFEA] px-2 py-1 rounded-lg">
+  <iconify-icon icon="lucide:[icon-name]" class="size-[14px] text-[#F5A623] fill-current"></iconify-icon>
+  <span class="text-sm font-bold">[Value]</span>
 </div>
 ```
 
-### list-row
+### avatar (micro stack)
 
-Used inside a card; rows share a card and are separated by a 1px `#F2F2F7` divider indented 56px (`ml-14`).
-
-```html
-<div class="h-14 flex items-center px-4 gap-4">
-  <iconify-icon icon="ph:[icon-name]-bold" class="size-6 text-[#C7C7CC]"></iconify-icon>
-  <span class="flex-1 text-[16px] font-medium text-[#1A1A1A]">[Row label]</span>
-  <!-- trailing toggle / value / chevron -->
-</div>
-<div class="ml-14 h-px bg-[#F2F2F7]"></div>
-```
-
-A **toggle switch** is a 51×31 pill: `bg-[#E8573D]` when on, `bg-[#E5E5EA]` when off, with a 27px white circle thumb that has `shadow-sm`. Track padding is 2px.
-
-### progress-bar
+24px circular crops with a 2px white border, overlapped by -8px (`-space-x-2`). The "+N" overflow is the same circle shape filled with `{colors.border}` and centered tiny bold numeric text.
 
 ```html
-<div class="w-full h-1.5 rounded-full bg-[#F2F2F7] overflow-hidden">
-  <div class="h-full rounded-full bg-[#E8573D]" style="width: 60%"></div>
+<div class="flex -space-x-2">
+  <img src="[image-url]" alt="" class="w-6 h-6 rounded-full border-2 border-white object-cover shadow-sm">
+  <img src="[image-url]" alt="" class="w-6 h-6 rounded-full border-2 border-white object-cover shadow-sm">
+  <div class="w-6 h-6 rounded-full border-2 border-white bg-[#F0EFEA] flex items-center justify-center text-[9px] font-bold text-[#1A2138]/60 shadow-sm">+[N]</div>
 </div>
 ```
 
-For non-primary progress fills inside metric tiles, the bar may use a chart-palette color (e.g. `{colors.chart-5}` for hydration). This is the only context in which chart colors leave the chart.
+### category-tile
 
-### progress-ring
-
-The signature data element: a 280px ring, 8px stroke, track in `{colors.surface-muted}`, fill in `{colors.primary}` with a soft drop-shadow halo, rounded line caps. A 32px white flag-circle sits at the 12-o'clock anchor; a small white-fill primary-bordered dot marks the live tip. Centered: `{typography.display-lg}` numeral, then a `badge-pill` status, then a `{typography.caption}` helper line.
+A small fixed-width card (~104px) for horizontal scrollers. Stacks: tinted icon-square → bold label → micro-avatar stack. The first / brand-relevant tile uses the coral-tint icon background (`#FFF0EE` + coral icon); other tiles use a 5%-slate-indigo neutral tint.
 
 ```html
-<div class="relative size-[280px] flex items-center justify-center">
-  <svg viewBox="0 0 280 280" class="size-full -rotate-90">
-    <circle cx="140" cy="140" r="130" fill="none" stroke="#F2F2F7" stroke-width="8"/>
-    <circle cx="140" cy="140" r="130" fill="none" stroke="#E8573D" stroke-width="8"
-            stroke-linecap="round" stroke-dasharray="816.8" stroke-dashoffset="204"
-            class="drop-shadow-[0_2px_4px_rgba(232,87,61,0.3)]"/>
-  </svg>
-  <div class="absolute inset-0 flex flex-col items-center justify-center">
-    <div class="text-[48px] font-bold tabular-nums tracking-tight text-[#1A1A1A]">[Value]</div>
+<div class="shrink-0 flex flex-col items-center min-w-[104px] bg-white p-4 rounded-3xl border border-[#F0EFEA]/20 shadow-[0_12px_32px_-8px_rgba(26,33,56,0.08)]">
+  <div class="w-12 h-12 bg-[#1A2138]/5 rounded-2xl flex items-center justify-center mb-3 text-[#1A2138]">
+    <iconify-icon icon="lucide:[icon-name]" class="size-6"></iconify-icon>
   </div>
+  <span class="text-sm font-bold mb-3">[Category label]</span>
+  <!-- avatar stack -->
 </div>
 ```
 
-### top-app-bar
+### tab-bar (floating dark pill)
+
+Slate-indigo full-radius pill, ~345px wide, floats 24px above the bottom edge with a deep shadow. Active item is a white icon with a 4px coral dot 12px below it; inactive items are white at 40% alpha.
 
 ```html
-<header class="h-14 flex items-center justify-between px-4 bg-[#FAFAFA] sticky top-0 z-20">
-  <button class="size-10 rounded-full flex items-center justify-center active:bg-[#F2F2F7]">
-    <iconify-icon icon="ph:[icon-name]-bold" class="size-6 text-[#1A1A1A]"></iconify-icon>
-  </button>
-  <h1 class="text-[17px] font-semibold tracking-tight">[Screen title]</h1>
-  <button class="size-10 rounded-full flex items-center justify-center active:bg-[#F2F2F7]">
-    <iconify-icon icon="ph:[icon-name]-bold" class="size-6 text-[#1A1A1A]"></iconify-icon>
-  </button>
-</header>
-```
-
-### tab-bar / tab-item
-
-```html
-<nav class="h-16 px-2 bg-white border-t border-[#E5E5EA] flex items-center justify-around">
-  <button class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-[#E8573D]">
-    <iconify-icon icon="ph:[icon-name]-bold" class="size-6"></iconify-icon>
-    <span class="text-[10px] font-medium">[Label]</span>
-  </button>
-  <button class="flex-1 h-full flex flex-col items-center justify-center gap-0.5 text-[#8E8E93]">
-    <iconify-icon icon="ph:[icon-name]-bold" class="size-6"></iconify-icon>
-    <span class="text-[10px] font-medium">[Label]</span>
-  </button>
+<nav class="absolute bottom-6 left-1/2 -translate-x-1/2 w-[345px] bg-[#1A2138] rounded-full px-8 py-5 shadow-[0_20px_40px_-10px_rgba(26,33,56,0.4)]">
+  <ul class="flex justify-between items-center">
+    <li>
+      <a href="#" class="flex flex-col items-center gap-1 group relative">
+        <iconify-icon icon="lucide:[icon-name]" class="size-6 text-white group-active:scale-90 transition-transform"></iconify-icon>
+        <span class="absolute -bottom-3 w-1 h-1 bg-[#FF6A55] rounded-full"></span>
+      </a>
+    </li>
+    <li>
+      <a href="#" class="flex flex-col items-center gap-1 group">
+        <iconify-icon icon="lucide:[icon-name]" class="size-6 text-white/40 group-hover:text-white/80 group-active:scale-90 transition-all"></iconify-icon>
+      </a>
+    </li>
+  </ul>
 </nav>
 ```
 
-### Composition recipes
-
-- **Metric tile** — a `card` (16px padding instead of 20px) containing: `{typography.label-uppercase}` eyebrow in `{colors.on-surface-variant}`, then a flex baseline row of `{typography.display-md}` value + `{typography.body-lg}`/500 unit in `{colors.on-surface-variant}` with `ml-1`. Optional trailing icon in `{colors.success}` (trend-up) or `{colors.error}` (trend-down). Optional progress bar at the bottom.
-- **Editorial / article card** — a `card` whose top 160px is a full-bleed image (use `-mx-4 -mt-4 mb-4` to break the padding), followed by `{typography.headline-md}` title, then `{typography.body-md}` description in `{colors.on-surface-variant}`.
-- **Stacked-bar chart column** — a fixed-height vertical stack in a `w-6 rounded-t-[4px] overflow-hidden` container, with each segment using a chart-palette color via `flex-col-reverse` so segments stack from the bottom.
-- **Section header with action** — an h-flex row of `{typography.headline-sm}` title on the left, `{typography.see-more}` button on the right.
-
 ## Iconography
 
-**Phosphor (`ph:`), bold variant by default and active.** Phosphor has a single weight switch in this aesthetic — there is no line/filled state-switch convention; bold-everywhere is the rule. Active vs inactive is communicated through **color** (`{colors.primary}` vs `{colors.on-surface-variant}`), never through icon variant.
+**Lucide**, line variant only — `stroke-width: 2`, square-cap-leaning, friendly geometric proportions. Active vs. inactive is conveyed by **color/opacity, not by switching to a fill variant** (white at 100% vs white at 40% in the floating nav; coral vs. slate-indigo elsewhere). Icons stay outlined throughout, which is part of the system's lightness.
 
-**Critical Phosphor naming quirk**: the "regular" weight in Phosphor has NO suffix — write `ph:user`, `ph:bookmark`, `ph:home`. The bold weight appends `-bold`: `ph:user-bold`. Never write `ph:user-regular`; that icon does not exist and renders as a missing-glyph placeholder. Since this aesthetic uses bold everywhere, every icon name in implementation should end in `-bold`.
+Rule for icon size:
+- 14–16px for inline-with-text icons (subtitle metadata, badge leading icons)
+- 18–20px for input-bar / button-icon glyphs
+- 24px for chrome (top bar, tab bar, category tiles)
 
-Icon size is 24px in chrome (header buttons, tab bar, list rows), 20px inside small components (chart-card title rows, metric-tile trailing indicators), 16px inside badges and pills. Icons used as inert list affordances (drag handles, the `ph:list-bold` reorder grip) take `{colors.on-surface-disabled}` `#C7C7CC` — a deliberately whispered tint that signals "structural, not interactive."
+The single exception to the line-only rule is the rating star, which uses `fill-current` at warning amber `#F5A623`.
+
+Universal-role icons (notifications bell, location pin, chevron-down, search, sliders, heart, home, calendar, message, user) keep their concrete Lucide names since they describe a UI role, not a domain.
 
 ## Illustration & Imagery
 
-**Style / Technique**: Cinematic photography with a warm, golden-hour color grade. Soft natural light, shallow-to-medium depth of field, real-world subjects (people, interiors, objects, architecture). The grade leans warm-amber in highlights and dusky-olive in shadows, giving everything an early-morning or late-afternoon feel.
+**Style / Technique**: photographic portrait and scene photography, naturally lit, slightly warmed in grade. Two distinct treatments coexist: (1) **studio portrait** with a flat solid-color seamless backdrop in a saturated warm hue (yellow, orange, cream, or muted neutral), tight head-and-shoulders crop; (2) **environmental scene** of a person in a soft, light-flooded interior (kitchen, living room) holding the tools of their context. Both share a clean, modern, shallow-depth-of-field commercial-photography sensibility.
 
-**Palette**: Muted, desaturated naturals — sage, warm beige, terracotta, soft butter-yellow, dusky charcoal. Saturation is dialed down ~15–25% from a neutral grade. Highlights bloom slightly warm; shadows retain detail rather than crushing to black.
+**Palette**: warm and natural. Backdrops in studio portraits draw from `illus-warm-yellow` (#F5C842), `illus-warm-orange` (#E89A4A), and `illus-neutral-cream` (#E8DFD3). Subjects wear muted earthy or workwear tones (navy, denim blue, soft browns, white). Environmental scenes are dominated by light neutrals (off-white walls, warm wood, soft greenery). 3–5 dominant tones per image, never neon, never desaturated to gray.
 
-**Edge treatment**: No outlines, no graphic overlays. Pure photographic edges with natural softness from depth-of-field falloff.
+**Edge treatment**: none — these are photographs. The container provides the edge.
 
-**Shading & light**: Single-source natural light — window light, golden-hour sunlight, or soft overcast. Shadows are long, soft, and warm-tinted. Never flat-lit, never harsh studio light, never high-key.
+**Shading & light**: soft, diffused, slightly warm key light — the sort of bright-overcast or large-softbox lighting that flatters skin and mutes harsh shadows. No hard edge-light, no dramatic chiaroscuro.
 
-**Composition & framing**: Wide-to-medium framing with generous negative space (sky, walls, blurred background). Subject is off-center or layered (foreground object + blurred background context). Landscape 16:10 / 3:2 aspect for content-card use. Subject typically occupies the lower or middle third; never centered-and-tight.
+**Composition & framing**: portraits are tightly cropped (head-and-shoulders, subject occupies ~55–65% of frame), eye-level, often with a slight off-center compositional bias (rule-of-thirds head placement). Scene photography frames the subject at chest-up to waist-up, centered, with environmental context blurred behind. Subjects look at camera with a warm, professional smile or a calm confident expression.
 
-**Background within the illustration**: Real environmental backgrounds — interior walls, urban streetscapes, natural architecture — softened by depth-of-field. Never transparent, never solid color, never composited.
+**Background within the illustration**: studio portraits — single flat saturated color, completely uniform. Scene photographs — softly defocused realistic interior, never busy.
 
-**Container styling**: Images sit inside a `card` at the **top, full-bleed within the card's padding** — pulled out using `-mx-4 -mt-4 mb-4` so the photo touches the card's left/right/top edges while the card's `rounded-2xl` (16px) corner clips the top of the image. Bottom of the image is a hard horizontal edge against the card's text content. No internal padding around the image. No separate border/frame.
+**Container styling**: image wells live inside a card. The image well is `rounded-2xl` (16px) with `overflow-hidden`, occupies full card width, height 176px (`h-44`). The well sits inside a `{rounded.xl}` (32px) parent card with 16px padding, so the image is visibly inboard of the card silhouette. No additional border on the image well — the parent card carries the hairline.
 
-**CSS treatment on the `<img>`**: `object-cover` with full width and a fixed height container of 160px (`h-40`). No `mix-blend-mode`, no `opacity` adjustment, no CSS filter — the warm grade is baked into the source asset.
+**CSS treatment on the `<img>`**: `object-cover`, `w-full h-full`. No blend modes, no opacity reduction, no filter. Photos render at full fidelity.
 
-**Box-shadow**: None on the image itself — the parent `card`'s `0 2px 8px rgba(0,0,0,0.04)` shadow is the only elevation. The image sits flat inside the card.
+**Box-shadow on the image or its frame**: none on the image itself — it sits flat inside its well. The parent card carries the soft-card shadow that lifts the entire composition.
 
-**Aspect ratio rule**: Source images are landscape (3:2 or 16:10). Implementer crops to the 160px-tall container with `object-cover` and lets the image center-crop; never letterbox, never distort, never preserve the full source ratio if it conflicts with the 160px slot.
+**Aspect ratio rule**: the image well is roughly 16:9 (full card width × 176px). Crop rather than letterbox; preserve the subject's face/upper body in frame.
 
-**Anti-references**: NOT illustrations of any kind, NOT 3D renders, NOT flat-vector, NOT line-art, NOT high-saturation lifestyle stock, NOT studio-lit product shots, NOT black-and-white, NOT heavily filtered Instagram-grade.
+**Anti-references**: NOT illustration, NOT vector, NOT 3D-rendered, NOT claymation, NOT pastel-tinted, NOT desaturated editorial, NOT high-contrast moody, NOT collage, NOT cutout-with-hard-shadow.
 
 **Style recipe prompt**:
 
-> *Cinematic photograph of [SUBJECT]. Warm golden-hour natural lighting from a single soft source, long warm shadows, shallow-to-medium depth of field with a softly blurred background. Muted naturalistic palette — sage green, warm beige, terracotta, dusky olive, soft amber highlights — saturation dialed down about 20% from neutral. Real environmental setting (interior or exterior architecture), subject framed off-center with generous negative space. Landscape 3:2 framing. Photorealistic film-grain finish. NOT illustrated, NOT 3D, NOT vector, NOT studio-lit, NOT high-key, NOT oversaturated.*
+> *Professional commercial photograph of [SUBJECT], natural warm lighting, clean and friendly mood. Either: (a) studio portrait against a flat saturated warm-color seamless backdrop (warm yellow, warm orange, or neutral cream), tight head-and-shoulders crop, eye-level, subject smiling warmly or showing calm confident expression, off-center compositional placement; OR (b) environmental scene in a bright softly-defocused modern interior, subject at chest-up to waist-up holding context-relevant items, warm overcast key light. Subject wears muted earthy or workwear tones. Shallow depth of field, soft natural shadows, clean modern commercial photography sensibility. NOT illustration, NOT 3D, NOT vector, NOT desaturated, NOT moody, NOT collage.*
+
+The 24px micro-avatars use the same photography style, square-cropped to a circle with the face centered.
 
 ## Hierarchy & Emphasis
 
-Visual weight comes from, in order: **size → color saturation → weight → contrast**. The biggest typographic element on a screen is always a numeral, never a heading. Saturated `{colors.primary}` is the only color that breaks the neutral palette and is reserved for the single most-actionable thing on a screen. Bold (700) is reserved for data; semibold (600) for chrome and headings. Metadata always whispers — `{colors.on-surface-variant}` at 12–13px.
+Weight, color, and shadow stack to create three hierarchy tiers:
 
-If two things on a screen want primary color, one of them is wrong — pick the more action-bearing one and demote the other to neutral.
+- **Loud**: extrabold 800 + slate-indigo + on a white card with full soft-card shadow (primary card titles, big numerals). Coral CTA buttons are loud through color saturation + their own colored shadow.
+- **Medium**: bold 700 in slate-indigo, no shadow, on neutral or border-tinted chips (rating chips, category labels).
+- **Whisper**: medium 500 at 50–60% slate-indigo opacity, often paired with tiny inline icons (subtitles, distance, "1.2 mi away" metadata). Uppercase tracked-out semibold 600 at 50% opacity for eyebrows ("YOUR LOCATION", "HOURLY RATE").
+
+Saturated coral is reserved — never used for text-on-card, never used as a card fill. Coral is the visual reward at the moment of decision (the CTA, the "see all" link, the active-state dot).
 
 ## Distinctive Details
 
-1. **The drop-shadow halo on the progress-ring stroke** (`drop-shadow-[0_2px_4px_rgba(232,87,61,0.3)]`). It is the single warmest treatment in an otherwise cool, hairline-defined system, and it gives the data a soft glow that the chrome never has.
-2. **Hairline outline pill button** (`border-[1.5px] border-[#E8E8E8]` with primary text on transparent). The 1.5px (not 1, not 2) is non-negotiable — it reads as "almost-not-there" and is the system's signature secondary action.
-3. **Categorical chart palette walled off from chrome.** Five distinct hues (`{colors.chart-1}` through `{colors.chart-5}`) exist solely inside data visualizations. The discipline of never letting chart-purple or chart-pink leak into a button or chip is what keeps the rest of the system feeling monochrome-with-one-accent.
+1. **The coral submit button inside the search pill.** The white search bar already has a soft shadow; nesting a coral icon-circle (with its own coral-glow shadow) inside the trailing slot creates a button-within-a-button moment that announces "this is where action happens" on every screen.
+2. **High-contrast overlay pills on imagery.** Slate-indigo pill + coral leading icon + white tracked label, sitting on top of a photograph. The coral icon is the single saturated spark in an otherwise dark chip — it becomes the recognizable "trust mark" pattern of the system.
+3. **Layered shadow palette.** Three named shadow recipes, each tinted with intent: soft slate-indigo for cards (warm float), saturated coral for buttons (colored aura), deep slate-indigo for the floating nav (heavy anchor). Shadows are colored, not gray, and that's the system's depth signature.
 
 ## Do's and Don'ts
 
 ### Do
 
-- Use `{colors.primary}` for exactly one role per screen: the most actionable element.
-- Set `tabular-nums` on every numeric display.
-- Use 1.5px (not 1, not 2) borders on `button-secondary`.
-- Indent list-row dividers 56px (`ml-14`) so they align under content, not under the leading icon.
-- Pair `{typography.display-md}` numerals with a smaller muted unit in `{colors.on-surface-variant}`.
-- Apply the soft `0 2px 8px rgba(0,0,0,0.04)` shadow on every card uniformly.
-- Use Phosphor bold (`ph:[icon-name]-bold`) for every icon.
+- Use coral exclusively for primary actions, accents, and brand sparks — one accent color carries the entire system.
+- Pair every elevated card with both the soft-card shadow and a 1px `{colors.border}` hairline.
+- Set headings and prices to extrabold 800 with negative tracking — that's the visual personality.
+- Use Lucide line icons throughout; convey active state through opacity/color, not variant switching.
+- Use `{rounded.full}` on every interactive control and `{rounded.xl}` on every content card.
+- Use uppercase tracked-out semibold eyebrows above key numeric values.
+- Place the floating dark tab bar centered with margin on all four sides above the cream surface.
+- Apply the `btn` coral-tinted shadow to primary buttons — the colored glow is part of the button.
 
 ### Don't
 
-- Don't use chart palette colors (`{colors.chart-2}` through `{colors.chart-5}`) for buttons, chips, icons, or any UI chrome.
-- Don't use `{colors.primary}` as a card or large surface fill — it is a foreground accent only.
-- Don't write `ph:[icon-name]-regular` — Phosphor's regular variant has no suffix; bold variant is `-bold`.
-- Don't add Inter Light, italic, or Playfair Display by default.
-- Don't stack shadows or nest cards inside cards.
-- Don't approximate negative letter-spacing — the `-0.02em` on display sizes is what makes numerals feel right.
-- Don't use illustration, 3D, or flat-vector imagery — the system is photographic only.
-- Don't use icon variants other than bold to indicate active state — use color instead.
+- Don't use coral as a card or surface fill. It owns CTAs, not real estate.
+- Don't switch to filled-icon variants for active state. Color/opacity does that job.
+- Don't use hard black for shadows or text. Slate-indigo is the deepest dark in this system.
+- Don't drop the hairline border on cards "for cleanliness" — shadow + border together is the recipe.
+- Don't use Regular 400 for headings or labels. Bold 700 minimum at heading level, Extrabold 800 preferred.
+- Don't crowd the gutter — 24px side inset is a feature, not a constraint.
+- Don't introduce a second saturated accent color. The palette's restraint is what makes coral pop.
+- Don't render imagery in any non-photographic style — illustration, vector, or 3D will break the trust photography establishes.
+- Don't let the `illus-*` color tokens drift into UI chrome (no yellow buttons, no orange cards).
