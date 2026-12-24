@@ -1,5 +1,5 @@
 /* Lightweight zero-build service worker for Family Home PWA shell. */
-const CACHE_NAME = "family-home-v2-shell-24";
+const CACHE_NAME = "family-home-v2-shell-25";
 const SHELL = [
   "./",
   "./index.html",
@@ -16,7 +16,8 @@ const SHELL = [
   "./css/views.css",
   "./css/picks.css",
   "./css/clock.css",
-  "./css/theme.css"
+  "./css/theme.css",
+  "./css/mobile.css"
 ];
 
 self.addEventListener("install", function (event) {
