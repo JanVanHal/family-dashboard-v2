@@ -142,12 +142,43 @@ const IMPORTS = (function () {
     }
   }
 
+  function list() {
+    return rows.slice();
+  }
+
+  async function reconcileCounts(importIds) {
+    if (typeof EVENTS === "undefined" || !EVENTS.countByImportId) return;
+    const idSet = new Set(importIds || []);
+    if (!idSet.size) return;
+    const current = await load();
+    const toRemove = [];
+    for (let i = 0; i < current.length; i += 1) {
+      const imp = current[i];
+      if (!idSet.has(imp.id) || !(imp._row > 1)) continue;
+      const remaining = EVENTS.countByImportId(imp.id);
+      if (remaining <= 0) {
+        toRemove.push(imp._row);
+      } else if (remaining !== imp.count) {
+        await SHEETS.writeRow(TAB, imp._row, [
+          imp.id, imp.name, imp.source, imp.timezone, imp.who, String(remaining), imp.createdAt
+        ]);
+      }
+    }
+    toRemove.sort(function (a, b) { return b - a; });
+    for (let j = 0; j < toRemove.length; j += 1) {
+      await SHEETS.removeRow(TAB, toRemove[j]);
+    }
+    await load();
+  }
+
   return {
     bind: bind,
+    list: list,
     load: load,
     open: open,
     record: record,
     remove: remove,
+    reconcileCounts: reconcileCounts,
     showCached: showCached,
     applyRows: applyRows,
     failLoad: function () {}

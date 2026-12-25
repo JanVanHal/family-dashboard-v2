@@ -357,6 +357,68 @@ const SLING_IMPORT = (function () {
     reader.readAsText(file);
   }
 
+  function formatMonthLabel(ym) {
+    const parts = String(ym || "").split("-").map(Number);
+    if (parts.length !== 2 || !parts[0] || !parts[1]) return ym;
+    try {
+      return new Intl.DateTimeFormat("en-US", {
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC"
+      }).format(new Date(Date.UTC(parts[0], parts[1] - 1, 1)));
+    } catch (e) {
+      return ym;
+    }
+  }
+
+  function askOverwrite(overlapMonths, existingCount, memberId) {
+    const dialog = document.getElementById("sling-overwrite-dialog");
+    const msgEl = document.getElementById("sling-overwrite-msg");
+    const cancelBtn = document.getElementById("sling-ow-cancel");
+    const addBtn = document.getElementById("sling-ow-add");
+    const replaceBtn = document.getElementById("sling-ow-replace");
+    if (!dialog || !msgEl || !cancelBtn || !addBtn || !replaceBtn) {
+      return Promise.resolve("add");
+    }
+
+    const monthText = overlapMonths.map(formatMonthLabel).join(", ");
+    const member = memberId && typeof MEMBERS !== "undefined" ? MEMBERS.byId(memberId) : null;
+    const whoText = member ? MEMBERS.named(member) : "Anyone";
+    msgEl.textContent = "Found " + existingCount + " existing Sling shift" + (existingCount === 1 ? "" : "s") +
+      " in " + monthText + " for " + whoText + ". Overwrite " +
+      (overlapMonths.length === 1 ? "that month's" : "those months'") +
+      " Sling schedule with this CSV, or add only new shifts?";
+    replaceBtn.textContent = overlapMonths.length === 1
+      ? "Overwrite " + formatMonthLabel(overlapMonths[0])
+      : "Overwrite " + overlapMonths.length + " months";
+
+    return new Promise(function (resolve) {
+      let settled = false;
+      function finish(choice) {
+        if (settled) return;
+        settled = true;
+        cancelBtn.removeEventListener("click", onCancel);
+        addBtn.removeEventListener("click", onAdd);
+        replaceBtn.removeEventListener("click", onReplace);
+        dialog.removeEventListener("cancel", onDialogCancel);
+        if (dialog.open) dialog.close();
+        resolve(choice);
+      }
+      function onCancel() { finish("cancel"); }
+      function onAdd() { finish("add"); }
+      function onReplace() { finish("replace"); }
+      function onDialogCancel(e) {
+        e.preventDefault();
+        finish("cancel");
+      }
+      cancelBtn.addEventListener("click", onCancel);
+      addBtn.addEventListener("click", onAdd);
+      replaceBtn.addEventListener("click", onReplace);
+      dialog.addEventListener("cancel", onDialogCancel);
+      dialog.showModal();
+    });
+  }
+
   async function onSubmit(event) {
     event.preventDefault();
     if (!parsedResult || !parsedResult.shifts.length) {
@@ -379,6 +441,38 @@ const SLING_IMPORT = (function () {
       sourceTz,
       importId
     );
+
+    const importedMonths = Array.from(new Set(drafts.map(function (d) {
+      return String(d.date || "").slice(0, 7);
+    }).filter(Boolean))).sort();
+
+    let existingMatches = [];
+    if (window.IMPORTS && IMPORTS.load && window.EVENTS && EVENTS.findImportedInMonths) {
+      const importRows = await IMPORTS.load();
+      const csvIds = importRows
+        .filter(function (r) { return r.source === "csv"; })
+        .map(function (r) { return r.id; });
+      existingMatches = EVENTS.findImportedInMonths(importedMonths, memberId, csvIds);
+    }
+
+    let replacedCount = 0;
+    if (existingMatches.length > 0) {
+      const overlapMonths = Array.from(new Set(existingMatches.map(function (m) {
+        return String(m.date || "").slice(0, 7);
+      }).filter(Boolean))).sort();
+      const choice = await askOverwrite(overlapMonths, existingMatches.length, memberId);
+      if (choice === "cancel") return;
+      if (choice === "replace") {
+        const affectedImportIds = Array.from(new Set(existingMatches.map(function (m) {
+          return m.importId;
+        }).filter(Boolean)));
+        replacedCount = await EVENTS.removeByIds(existingMatches.map(function (m) { return m.id; }));
+        if (window.IMPORTS && IMPORTS.reconcileCounts) {
+          await IMPORTS.reconcileCounts(affectedImportIds);
+        }
+      }
+    }
+
     const res = await EVENTS.bulkImport(drafts);
     if (res.added > 0 && window.IMPORTS && IMPORTS.record) {
       await IMPORTS.record({
@@ -393,9 +487,15 @@ const SLING_IMPORT = (function () {
     const dialog = document.getElementById("sling-dialog");
     if (dialog && dialog.open) dialog.close();
     if (typeof UI !== "undefined") {
-      const msg = res.added > 0
-        ? "Imported " + res.added + " shift" + (res.added === 1 ? "" : "s") + (res.skipped ? " (" + res.skipped + " already on calendar)." : ".")
-        : "All " + res.skipped + " shifts were already on the calendar.";
+      let msg;
+      if (replacedCount > 0) {
+        msg = "Replaced " + replacedCount + " shift" + (replacedCount === 1 ? "" : "s") +
+          " and imported " + res.added + " new.";
+      } else {
+        msg = res.added > 0
+          ? "Imported " + res.added + " shift" + (res.added === 1 ? "" : "s") + (res.skipped ? " (" + res.skipped + " already on calendar)." : ".")
+          : "All " + res.skipped + " shifts were already on the calendar.";
+      }
       UI.toast(msg, "success");
     }
     if (typeof CALENDAR !== "undefined" && CALENDAR.refresh) CALENDAR.refresh();

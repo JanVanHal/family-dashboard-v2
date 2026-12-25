@@ -487,6 +487,39 @@ const EVENTS = (function () {
     return before - items.length;
   }
 
+  function findImportedInMonths(months, memberId, importIds) {
+    const monthSet = new Set(months || []);
+    const idSet = new Set(importIds || []);
+    const targetMember = String(memberId || "").trim();
+    return items.filter(function (item) {
+      return item.importId &&
+        idSet.has(item.importId) &&
+        monthSet.has(item.date.slice(0, 7)) &&
+        item.memberId === targetMember;
+    }).map(copyItem);
+  }
+
+  function countByImportId(importId) {
+    if (!importId) return 0;
+    return items.filter(function (item) { return item.importId === importId; }).length;
+  }
+
+  async function removeByIds(ids) {
+    const idSet = new Set(ids || []);
+    if (!idSet.size) return 0;
+    const targetRows = items
+      .filter(function (item) { return idSet.has(item.id) && item._row > 1; })
+      .map(function (item) { return item._row; })
+      .sort(function (a, b) { return b - a; });
+    for (let i = 0; i < targetRows.length; i += 1) {
+      await SHEETS.removeRow(TAB, targetRows[i]);
+    }
+    const before = items.length;
+    items = items.filter(function (item) { return !idSet.has(item.id); });
+    await load();
+    return before - items.length;
+  }
+
   return {
     bind: bind,
     load: load,
@@ -495,6 +528,9 @@ const EVENTS = (function () {
     openAdd: add,
     bulkImport: bulkImport,
     removeByImportId: removeByImportId,
+    removeByIds: removeByIds,
+    findImportedInMonths: findImportedInMonths,
+    countByImportId: countByImportId,
     countDuplicates: countDuplicates,
     inRange: inRange,
     onDay: onDay,
