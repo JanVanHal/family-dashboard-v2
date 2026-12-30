@@ -14,7 +14,6 @@ Everything is stored in your browser's `localStorage` by default—no sign-in or
 - **Budget:** Monthly expense tracker with month switcher, monthly total & paid status, member filter, and starred **Favorites** so recurring bills (rent, utilities, internet) take one tap each month.
 - **Meals, Board, Family & Info:** Weekly meal planner, family message board, member profiles (name, emoji, colour), and shared notes.
 - **Settings & Themes:** Light/dark mode, 4 Figma-inspired colour palettes (*Figma / Terracotta*, *Ocean*, *Forest*, *Lavender*), custom dashboard name, location/timezone/currency, JSON export/import backup, **Family Sync (Cloudflare)**, and a 2-step **Reset factory default** button.
-- **Phone-only Mobile Theme (`<= 768px`):** [`css/mobile.css`](css/mobile.css) applies the *Ember Pill Mobile* spec ([`DESIGN-mobile.md`](DESIGN-mobile.md)) on phone viewports without altering desktop (`> 768px`).
 
 ---
 
@@ -86,3 +85,13 @@ All calendar import tools live inside the **Calendar** view.
 - **Local-first:** All data lives in `localStorage` (`family-dashboard-local-db` and `family-dashboard-*` keys).
 - **JSON Backup:** Use **Settings → Local backup & data → Export JSON / Import JSON** to back up or restore manually.
 - **Reset factory default:** In **Settings → Local backup & data**, clicking **Reset factory default** asks for **two sequential confirmations** before deleting your synced Cloudflare KV record (if connected) and resetting local browser storage to clean defaults.
+
+## Release check
+
+Run the one-command release check before committing changes:
+
+```bash
+node scripts/release-check.mjs
+```
+
+This bumps `CACHE_NAME` in `sw.js` (pass `--no-bump` to skip), runs `node --check` on `sw.js` and `js/*.js`, and verifies desktop (`1280x800`) and mobile (`390x844`) in headless Chrome for zero console/runtime errors and zero horizontal overflow.
