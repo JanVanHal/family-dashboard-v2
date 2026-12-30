@@ -1,7 +1,94 @@
 /* Family members live on the "members" tab of the shared sheet. */
 const MEMBERS = (function () {
-  const COLOURS = ["#c46b4a", "#c4623e", "#d4a017", "#3e6b58", "#2a9d8f", "#457b9d", "#3d405b", "#6d597a", "#b44b6a", "#8a5a3b"];
-  const EMOJIS = ["😊", "👩", "👨", "👧", "👦", "👶", "👵", "👴", "🐶", "🐱"];
+  const COLOURS = [
+    "#d98a6c", "#e0a96d", "#d4bc6a", "#7eb08c", "#6ea8a1",
+    "#789ec2", "#9b8ec7", "#c9859b", "#a89382", "#8792a2"
+  ];
+  const ICONS = [
+    {
+      id: "home",
+      label: "Home",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>'
+    },
+    {
+      id: "leaf",
+      label: "Leaf",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>'
+    },
+    {
+      id: "cat",
+      label: "Cat",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3.1-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5z"/><path d="M8 14v.5M16 14v.5M11.25 16.25h1.5L12 17l-.75-.75z"/></svg>'
+    },
+    {
+      id: "glasses",
+      label: "Glasses",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="14" r="4"/><circle cx="18" cy="14" r="4"/><path d="M10 14h4M2 14l1.5-6a2 2 0 0 1 2-1.5h1M22 14l-1.5-6a2 2 0 0 0-2-1.5h-1"/></svg>'
+    },
+    {
+      id: "heart",
+      label: "Heart",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/></svg>'
+    },
+    {
+      id: "smile",
+      label: "Smile",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>'
+    },
+    {
+      id: "user",
+      label: "Person",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+    },
+    {
+      id: "sparkles",
+      label: "Sparkles",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg>'
+    },
+    {
+      id: "sun",
+      label: "Sun",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+    },
+    {
+      id: "paw",
+      label: "Paw",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="4" cy="8" r="2"/><circle cx="19" cy="14" r="2"/><path d="M14 14a4 4 0 0 0-8 0c0 2.5 2 4 4 4s4-1.5 4-4z"/></svg>'
+    },
+    {
+      id: "backpack",
+      label: "Backpack",
+      svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V10z"/><path d="M9 6V4a3 3 0 0 1 6 0v2M8 13h8M10 13v2M14 13v2"/></svg>'
+    }
+  ];
+  const LEGACY_MAP = {
+    "🏡": "home",
+    "🏠": "home",
+    "🌿": "leaf",
+    "🌱": "leaf",
+    "🍃": "leaf",
+    "🐱": "cat",
+    "🐈": "cat",
+    "👴": "glasses",
+    "👓": "glasses",
+    "👵": "heart",
+    "❤️": "heart",
+    "❤": "heart",
+    "♥": "heart",
+    "😊": "smile",
+    "🙂": "smile",
+    "👩": "user",
+    "👨": "user",
+    "👧": "sparkles",
+    "✨": "sparkles",
+    "👦": "sun",
+    "👶": "sun",
+    "☀️": "sun",
+    "☀": "sun",
+    "🐶": "paw",
+    "🐾": "paw",
+    "🎒": "backpack"
+  };
   let items = [];
   let editing = null;
   let edits = 0;
@@ -12,25 +99,76 @@ const MEMBERS = (function () {
     return chars[0].toUpperCase();
   }
 
+  function resolveIcon(value) {
+    const raw = String(value || "").trim();
+    if (!raw) return null;
+    const key = LEGACY_MAP[raw] || raw.toLowerCase();
+    return ICONS.find(function (icon) { return icon.id === key; }) || null;
+  }
+
+  function iconNode(member) {
+    const span = document.createElement("span");
+    span.setAttribute("aria-hidden", "true");
+    const icon = member ? resolveIcon(member.emoji) : null;
+    if (icon) {
+      span.className = "member-icon";
+      span.innerHTML = icon.svg;
+      return span;
+    }
+    span.className = "member-initial-badge";
+    span.textContent = initial(member && (member.name || member.email));
+    return span;
+  }
+
+  function inlineTag(member) {
+    const wrap = document.createElement("span");
+    wrap.className = "member-inline-tag";
+    wrap.append(iconNode(member));
+    const text = document.createElement("span");
+    text.textContent = (member && (member.name || member.email)) || "";
+    wrap.append(text);
+    return wrap;
+  }
+
+  function softenColour(value) {
+    const hex = safeColour(value);
+    const r = parseInt(hex.slice(1, 3), 16) / 255;
+    const g = parseInt(hex.slice(3, 5), 16) / 255;
+    const b = parseInt(hex.slice(5, 7), 16) / 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    let h = 0;
+    let s = 0;
+    const l = (max + min) / 2;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = ((g - b) / d) + (g < b ? 6 : 0);
+      else if (max === g) h = ((b - r) / d) + 2;
+      else h = ((r - g) / d) + 4;
+      h /= 6;
+    }
+    const hDeg = Math.round(h * 360);
+    const sPct = Math.round(Math.min(Math.max(s * 100, 26), 46));
+    const lPct = Math.round(Math.min(Math.max(l * 100, 56), 68));
+    return "hsl(" + hDeg + ", " + sPct + "%, " + lPct + "%)";
+  }
+
   function mark(member) {
     if (!member) return "";
-    const emoji = String(member.emoji || "").trim();
-    if (emoji) return emoji;
     return initial(member.name || member.email || "");
   }
 
   function named(member) {
     if (!member) return "";
-    const name = member.name || "";
-    const face = mark(member);
-    if (!name) return face;
-    return face + " " + name;
+    return member.name || member.email || "";
   }
 
   function cleanEmoji(value, previous) {
     const text = String(value || "").trim();
     if (!text) return "";
-    if (EMOJIS.indexOf(text) >= 0) return text;
+    const icon = resolveIcon(text);
+    if (icon) return icon.id;
     if (previous && text === previous) return previous;
     return "";
   }
@@ -81,13 +219,13 @@ const MEMBERS = (function () {
 
       const swatch = document.createElement("span");
       swatch.className = "swatch";
-      swatch.style.background = member.colour;
+      swatch.style.background = softenColour(member.colour);
 
       const main = document.createElement("div");
       main.className = "member-main";
       const title = document.createElement("div");
-      title.className = "item-title";
-      title.textContent = named(member);
+      title.className = "item-title member-row-title";
+      title.append(iconNode(member), document.createTextNode(named(member)));
       const meta = document.createElement("div");
       meta.className = "item-meta";
       meta.textContent = member.email + (member.brussels ? " · Brussels time on shifts" : "");
@@ -119,7 +257,8 @@ const MEMBERS = (function () {
     document.getElementById("member-name").value = member ? member.name : "";
     document.getElementById("member-email").value = member ? member.email : "";
     document.getElementById("member-colour").value = safeColour(member && member.colour);
-    document.getElementById("member-emoji").value = member && member.emoji ? member.emoji : "";
+    const resolved = member && member.emoji ? resolveIcon(member.emoji) : null;
+    document.getElementById("member-emoji").value = resolved ? resolved.id : (member && member.emoji ? member.emoji : "");
     document.getElementById("member-brussels").checked = !!(member && member.brussels);
     paintPicks();
     document.getElementById("member-dialog").showModal();
@@ -344,16 +483,17 @@ const MEMBERS = (function () {
       });
       colours.append(button);
     });
-    EMOJIS.forEach(function (emoji) {
+    ICONS.forEach(function (icon) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "pick-btn";
-      button.textContent = emoji;
-      button.setAttribute("data-member-emoji", emoji);
-      button.setAttribute("aria-label", "Emoji " + emoji);
+      button.innerHTML = icon.svg;
+      button.setAttribute("data-member-emoji", icon.id);
+      button.setAttribute("aria-label", icon.label + " icon");
+      button.setAttribute("title", icon.label);
       button.addEventListener("click", function () {
         const input = document.getElementById("member-emoji");
-        input.value = input.value === emoji ? "" : emoji;
+        input.value = input.value === icon.id ? "" : icon.id;
         paintPicks();
       });
       emojis.append(button);
@@ -377,6 +517,9 @@ const MEMBERS = (function () {
     byId: byId,
     byEmail: byEmail,
     colourFor: colourFor,
+    softenColour: softenColour,
+    iconNode: iconNode,
+    inlineTag: inlineTag,
     mark: mark,
     named: named,
     showCached: showCached,

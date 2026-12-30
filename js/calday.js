@@ -30,12 +30,22 @@ const CALDAY = (function () {
     const colour = event.family ? event.colour : MEMBERS.colourFor(event.calendarId, event.colour);
     const swatch = document.createElement("span");
     swatch.className = "swatch";
-    swatch.style.background = colour;
+    swatch.style.background = MEMBERS.softenColour ? MEMBERS.softenColour(colour) : colour;
     const body = document.createElement("div");
     body.className = "day-detail";
     body.append(detailLine(event.title, "item-title"));
     body.append(detailLine(whenText(event)));
-    body.append(detailLine("Who: " + (whoText(event) || "—")));
+    const member = event.family
+      ? (event.memberId ? MEMBERS.byId(event.memberId) : null)
+      : MEMBERS.byEmail(event.calendarId);
+    if (member && MEMBERS.inlineTag) {
+      const whoEl = document.createElement("div");
+      whoEl.className = "item-meta";
+      whoEl.append(document.createTextNode("Who: "), MEMBERS.inlineTag(member));
+      body.append(whoEl);
+    } else {
+      body.append(detailLine("Who: " + (whoText(event) || "—")));
+    }
     body.append(detailLine(event.family ? "Local" : (event.calendarName || "Calendar")));
     if (!event.family && event.location) body.append(detailLine(event.location));
     if (!event.family && event.description) body.append(detailLine(event.description, "item-meta day-note"));

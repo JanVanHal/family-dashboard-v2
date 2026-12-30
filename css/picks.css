@@ -17,9 +17,18 @@
   cursor: pointer;
 }
 .pick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: var(--bg);
+  color: var(--ink);
   font-size: 1.35rem;
   line-height: 1;
+}
+.pick-btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
 }
 .pick-swatch { border-color: transparent; }
 .pick-btn.is-on, .pick-swatch.is-on {

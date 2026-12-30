@@ -340,6 +340,64 @@ html[data-theme="dark"] .view-all-link:hover { background: var(--bg-2); }
   border-radius: var(--radius-full);
   flex: none;
 }
+.member-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: currentColor;
+  opacity: 0.82;
+}
+.member-icon svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+.member-pill.is-active .member-icon {
+  opacity: 1;
+}
+.member-initial-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  border: 1px solid currentColor;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  flex: none;
+  opacity: 0.82;
+}
+.member-inline-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+.member-inline-tag .member-icon,
+.member-inline-tag .member-icon svg {
+  width: 14px;
+  height: 14px;
+}
+.member-inline-tag .member-initial-badge {
+  width: 15px;
+  height: 15px;
+  font-size: 9px;
+}
+.member-row-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 
 /* Segmented controls (Figma pricing-tab pill toggle) & Chips */
 .seg {

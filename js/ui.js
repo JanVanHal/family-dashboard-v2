@@ -57,15 +57,20 @@ const UI = (function () {
     bar.hidden = false;
     bar.replaceChildren();
 
-    function addPill(id, label, colour) {
+    function addPill(id, label, colour, member) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "member-pill" + (memberFilter === id ? " is-active" : "");
       if (colour) {
         const dot = document.createElement("span");
         dot.className = "member-dot";
-        dot.style.background = colour;
+        dot.style.background = typeof MEMBERS !== "undefined" && MEMBERS.softenColour
+          ? MEMBERS.softenColour(colour)
+          : colour;
         btn.append(dot);
+      }
+      if (member && typeof MEMBERS !== "undefined" && MEMBERS.iconNode) {
+        btn.append(MEMBERS.iconNode(member));
       }
       const span = document.createElement("span");
       span.textContent = label;
@@ -76,13 +81,12 @@ const UI = (function () {
       bar.append(btn);
     }
 
-    addPill("", "All family", "");
+    addPill("", "All family", "", null);
     const meId = myMemberId();
-    if (meId) addPill(meId, "Me", "");
+    if (meId) addPill(meId, "Me", "", null);
     members.forEach(function (m) {
       if (m.id === meId) return;
-      const label = (m.emoji ? m.emoji + " " : "") + m.name;
-      addPill(m.id, label, m.colour || "var(--accent)");
+      addPill(m.id, m.name || m.email || "", m.colour || "#d98a6c", m);
     });
   }
 

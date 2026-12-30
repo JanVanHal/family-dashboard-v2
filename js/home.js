@@ -21,7 +21,7 @@ const HOME = (function () {
     const item = document.createElement("li");
     const swatch = document.createElement("span");
     swatch.className = "swatch";
-    swatch.style.background = colour;
+    swatch.style.background = MEMBERS.softenColour ? MEMBERS.softenColour(colour) : colour;
     const body = document.createElement("div");
     const title = document.createElement("div");
     title.className = "item-title";
@@ -31,8 +31,12 @@ const HOME = (function () {
     const prefix = showDate && event.iso ? TIME.dayLabel(event.iso) + " · " : "";
     const when = event.time ? event.time + " " + TIME.zoneLabel() : "All day";
     const member = event.memberId ? MEMBERS.byId(event.memberId) : null;
-    const name = member ? MEMBERS.named(member) : (event.memberName || "");
-    meta.textContent = prefix + (name ? when + " · " + name : when);
+    if (member) {
+      meta.append(document.createTextNode(prefix + when + " · "), MEMBERS.inlineTag(member));
+    } else {
+      const name = event.memberName || "";
+      meta.textContent = prefix + (name ? when + " · " + name : when);
+    }
     body.append(title, meta);
     item.append(swatch, body);
     if (event.family) {

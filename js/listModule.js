@@ -165,7 +165,9 @@ const LIST_MODULE = (function () {
         } else {
           const swatch = document.createElement("span");
           swatch.className = "swatch";
-          swatch.style.background = member && member.colour ? member.colour : "var(--line)";
+          swatch.style.background = member && member.colour
+            ? (MEMBERS.softenColour ? MEMBERS.softenColour(member.colour) : member.colour)
+            : "var(--line)";
           li.append(swatch);
         }
         const body = document.createElement("div");
@@ -175,7 +177,11 @@ const LIST_MODULE = (function () {
         title.textContent = item.text;
         const meta = document.createElement("div");
         meta.className = "item-meta";
-        meta.textContent = personName(item.memberId);
+        if (member && MEMBERS.inlineTag) {
+          meta.append(MEMBERS.inlineTag(member));
+        } else {
+          meta.textContent = personName(item.memberId);
+        }
         body.append(title, meta);
         li.append(body);
         list.append(li);

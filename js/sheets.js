@@ -45,9 +45,9 @@ const SHEETS = (function () {
     const nowIso = new Date().toISOString();
     const base = {
       members: [
-        ["m_jan", "Jan", "jan@family.local", "#c4623e", "no", "🏡"],
-        ["m_alex", "Alex", "alex@family.local", "#386a56", "no", "🌿"],
-        ["m_sam", "Sam", "sam@family.local", "#0c5f8f", "no", "🎒"]
+        ["m_jan", "Jan", "jan@family.local", "#d98a6c", "no", "home"],
+        ["m_alex", "Alex", "alex@family.local", "#7eb08c", "no", "leaf"],
+        ["m_sam", "Sam", "sam@family.local", "#789ec2", "no", "backpack"]
       ],
       schedules: [],
       shopping: [

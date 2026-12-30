@@ -69,7 +69,12 @@ const MESSAGES = (function () {
     title.textContent = item.body;
     const meta = document.createElement("div");
     meta.className = "item-meta";
-    meta.textContent = authorLabel(item.author) + " · " + whenLabel(item.at);
+    const found = MEMBERS.list().find(function (member) { return member.name === item.author; });
+    if (found && MEMBERS.inlineTag) {
+      meta.append(MEMBERS.inlineTag(found), document.createTextNode(" · " + whenLabel(item.at)));
+    } else {
+      meta.textContent = authorLabel(item.author) + " · " + whenLabel(item.at);
+    }
     body.append(title, meta);
     li.append(body);
     if (withRemove) {

@@ -215,9 +215,16 @@ const SCHEDULES = (function () {
       name.className = "sch-name";
       const swatch = document.createElement("span");
       swatch.className = "swatch";
-      swatch.style.background = member.colour || "#8a817a";
+      swatch.style.background = member.orphan
+        ? "#8a817a"
+        : (MEMBERS.softenColour ? MEMBERS.softenColour(member.colour || "#8a817a") : (member.colour || "#8a817a"));
       const text = document.createElement("span");
-      text.textContent = member.orphan ? member.name : MEMBERS.named(member);
+      text.className = "member-row-title";
+      if (member.orphan) {
+        text.textContent = member.name;
+      } else {
+        text.append(MEMBERS.iconNode(member), document.createTextNode(MEMBERS.named(member)));
+      }
       name.append(swatch, text);
       row.append(name);
 

@@ -26,7 +26,12 @@
     const who = document.getElementById("who");
     if (!profile || !who) return;
     const member = MEMBERS.byEmail(profile.email);
-    const person = member ? MEMBERS.named(member) : (profile.name && profile.name !== profile.email ? profile.name : "");
+    who.replaceChildren();
+    if (member) {
+      who.append(MEMBERS.iconNode(member), document.createTextNode(MEMBERS.named(member) + " · " + profile.email));
+      return;
+    }
+    const person = profile.name && profile.name !== profile.email ? profile.name : "";
     who.textContent = person ? person + " · " + profile.email : profile.email;
   }
 
