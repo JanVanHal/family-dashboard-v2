@@ -136,9 +136,17 @@
     justify-content: center;
     padding-right: 0;
   }
+  #app.is-sidebar-collapsed .sidebar-nav {
+    padding-right: 0;
+    justify-items: center;
+  }
   #app.is-sidebar-collapsed .sidebar-btn {
     justify-content: center;
-    padding: 8px;
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-radius: var(--radius-full);
   }
   .nav-mobile { display: none; }
   .sidebar {
