@@ -59,15 +59,17 @@ const CACHE = (function () {
 
   function setPill(text, state) {
     const pill = document.getElementById("sync-pill");
-    const el = document.getElementById("sync-note");
-    if (!el) return;
+    if (!pill) return;
     const show = !!text;
-    if (pill) {
-      pill.hidden = !show;
-      pill.classList.toggle("is-updating", state === "updating");
-      pill.classList.toggle("is-offline", state === "offline");
+    pill.hidden = !show;
+    pill.classList.toggle("is-synced", state === "ok");
+    pill.classList.toggle("is-updating", state === "updating");
+    pill.classList.toggle("is-offline", state === "offline" || state === "local");
+    if (text) {
+      const label = text + " — click to refresh";
+      pill.title = label;
+      pill.setAttribute("aria-label", label);
     }
-    el.textContent = text || "";
   }
 
   function paintAge() {
@@ -82,7 +84,7 @@ const CACHE = (function () {
       else setPill("Cloud synced", "ok");
       return;
     }
-    setPill("Local only", "ok");
+    setPill("Local only", "local");
   }
 
   function updating() {

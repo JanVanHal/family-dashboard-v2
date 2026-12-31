@@ -277,30 +277,37 @@ html[data-theme="dark"] .view-all-link:hover { background: var(--bg-2); }
   border-bottom: 0;
 }
 
-/* Sync status pill & Member filter pills */
+/* Sync status button & Member filter pills */
 .sync-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 4px 14px;
-  border-radius: var(--radius-pill);
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--radius-full);
   border: 1px solid var(--line);
   background: var(--bg);
-  font-size: 13px;
-  font-weight: 500;
   color: var(--body);
   cursor: pointer;
+  flex: none;
 }
+.sync-pill[hidden] { display: none; }
 .sync-pill:hover { border-color: var(--ink); color: var(--ink); }
 .sync-dot {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
   width: 8px;
   height: 8px;
   border-radius: var(--radius-full);
-  background: var(--sage);
+  border: 1.5px solid var(--bg);
+  background: #9ca3af;
 }
-.sync-pill.is-updating .sync-dot { background: var(--magenta-promo); animation: pulse 1s infinite; }
-.sync-pill.is-offline .sync-dot { background: var(--danger); }
+.sync-pill.is-synced .sync-dot { background: #2ea043; }
+.sync-pill.is-updating .sync-dot { background: #2ea043; animation: pulse 1s infinite; }
+.sync-pill.is-offline .sync-dot { background: #9ca3af; }
 
 @keyframes pulse {
   0%, 100% { opacity: 1; }
